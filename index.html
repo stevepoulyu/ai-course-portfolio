@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="人工智能通识课程作业作品集：AI Agent 使用体验、机器学习知识梳理、AI 游戏研究项目。" />
+  <title>AI 学习档案 · 人工智能通识课程作业</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 进度条 -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- 导航 -->
+  <header class="site-header" id="siteHeader">
+    <div class="nav-wrap">
+      <a href="#top" class="brand">
+        <span class="brand-mark">AI</span>
+        <span class="brand-text">学习档案 <span class="brand-sub">/ 课程作业</span></span>
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#ch1" data-nav>01 · Agent 体验</a>
+        <a href="#ch2" data-nav>02 · 机器学习</a>
+        <a href="#ch3" data-nav>03 · AI 游戏</a>
+        <a href="#about" data-nav>关于</a>
+      </nav>
+      <button class="nav-toggle" id="navToggle" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="top">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-inner">
+      <div class="hero-badge"><span class="dot"></span> 人工智能通识 · 课程作业作品集</div>
+      <h1 class="hero-title">
+        从<span class="grad">使用智能</span>，到<span class="grad2">创造智能</span>
+      </h1>
+      <p class="hero-desc">
+        三次作业，一条清晰的探索路径：<strong>亲自使用 Agent</strong> 感受智能体的能力边界，
+        <strong>系统梳理机器学习</strong> 理解智能从何而来，最终落脚于<strong> AI 游戏</strong>——
+        一个把「学习」真正转化为「决策」的研究场域。
+      </p>
+
+      <div class="hero-cards">
+        <a href="#ch1" class="hero-card reveal">
+          <div class="hc-num">01</div>
+          <div class="hc-icon">✦</div>
+          <div class="hc-title">AI Agent 体验</div>
+          <div class="hc-desc">一次真实的人机协作复盘</div>
+          <span class="hc-arrow">↗</span>
+        </a>
+        <a href="#ch2" class="hero-card reveal">
+          <div class="hc-num">02</div>
+          <div class="hc-icon">◈</div>
+          <div class="hc-title">机器学习</div>
+          <div class="hc-desc">从数据中归纳规律的方法论</div>
+          <span class="hc-arrow">↗</span>
+        </a>
+        <a href="#ch3" class="hero-card hero-card-featured reveal">
+          <div class="hc-tag">重点研究</div>
+          <div class="hc-num">03</div>
+          <div class="hc-icon">♟</div>
+          <div class="hc-title">AI 游戏</div>
+          <div class="hc-desc">让智能体学会策略决策</div>
+          <span class="hc-arrow">↗</span>
+        </a>
+      </div>
+
+      <div class="hero-scroll">
+        <span>向下探索</span>
+        <div class="scroll-mouse"><span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHAPTER 1 ============ -->
+  <section class="chapter" id="ch1">
+    <div class="chapter-head reveal">
+      <div class="ch-label"><span class="ch-line"></span> 作业一 · CHAPTER 01</div>
+      <h2>我的一次 <span class="hl">Agent 真实协作</span></h2>
+      <p class="ch-lead">老师要求「写下自己使用 Agent 的体验和收获」。比起一个假想案例，我决定记录一次真实发生的任务：用 Agent 从零完成「排查环境 → 搭建网站 → 准备发布」的全过程。下面的时间线，是这次协作的原始复盘。</p>
+    </div>
+
+    <div class="task-banner reveal">
+      <div class="tb-item"><span class="tb-k">任务目标</span><span class="tb-v">生成一个部署在 GitHub 上的课程作品网站</span></div>
+      <div class="tb-item"><span class="tb-k">协作角色</span><span class="tb-v">我负责提出意图与确认决策，Agent 负责执行与排查</span></div>
+      <div class="tb-item"><span class="tb-k">关键约束</span><span class="tb-v">网络代理波动、无预置 Git 身份、需验证写权限</span></div>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-time">STEP 01</div>
+        <div class="tl-body">
+          <h3>澄清意图，而不是直接开工</h3>
+          <p>我最初只说「帮我生成一个 GitHub 上的网站」。Agent 没有凭空猜测，而是先确认三件事：网站类型、交付方式、内容来源。这一步让我意识到——<strong>把模糊想法拆解成可执行的选项，是协作的第一步</strong>。</p>
+        </div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-time">STEP 02</div>
+        <div class="tl-body">
+          <h3>像一个工程师一样排查故障</h3>
+          <p>连接 GitHub 时首次报出 <code>502 CONNECT tunnel failed</code>。Agent 依次检查了代理环境变量、DNS、curl 与 git 的差异，发现是本地代理的<strong>临时波动</strong>而非配置错误；随后验证了凭据管理器中已有的登录态与 <code>repo</code> 权限，并补上了缺失的 Git 提交身份。</p>
+          <div class="tl-note">这让我看到 Agent 的「分层定位」能力：把「连不上」拆成网络层、认证层、权限层、配置层逐一验证。</div>
+        </div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-time">STEP 03</div>
+        <div class="tl-body">
+          <h3>先验证，再承诺</h3>
+          <p>在真正推送之前，Agent 用 <code>git push --dry-run</code> 做了一次不写入的演练，确认仓库权限可用后才继续。这种「可逆操作优先」的习惯，是我在人机协作中特别看重的一点。</p>
+        </div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-time">STEP 04</div>
+        <div class="tl-body">
+          <h3>把过程沉淀成可复用的经验</h3>
+          <p>排查结束后，Agent 把结论写进项目记忆：网络结论、账号、权限范围、修复项——下次无需重复踩坑。这对应了智能体的一个重要特征：<strong>从经验中改进</strong>。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="gain-grid">
+      <div class="gain-card reveal">
+        <div class="gain-ico">🧭</div>
+        <h4>收获一 · 表达即设计</h4>
+        <p>把需求说清楚的收益，远大于亲自上手的速度。清晰的约束让 Agent 一次做对。</p>
+      </div>
+      <div class="gain-card reveal">
+        <div class="gain-ico">🔍</div>
+        <h4>收获二 · 可验证的可靠</h4>
+        <p>Agent 给出的每个结论都附带了验证手段，让我能判断「它说的对不对」，而非盲目信任。</p>
+      </div>
+      <div class="gain-card reveal">
+        <div class="gain-ico">⚖️</div>
+        <h4>收获三 · 边界感</h4>
+        <p>涉及授权、推送等外部动作时会先确认；网络波动这类环境问题仍需人来判断取舍。人机各有所长。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHAPTER 2 ============ -->
+  <section class="chapter chapter-alt" id="ch2">
+    <div class="chapter-head reveal">
+      <div class="ch-label"><span class="ch-line"></span> 作业二 · CHAPTER 02</div>
+      <h2>机器学习：<span class="hl">智能如何从数据中生长</span></h2>
+      <p class="ch-lead">课件第二篇（第 11–14 章）讲「基于学习的人工智能」。我把核心知识整理成一张可复用的知识地图：先看清机器学习的基本流程，再辨析三种学习范式的差异——它们是第三章 AI 游戏研究的技术基石。</p>
+    </div>
+
+    <div class="flow-wrap reveal">
+      <div class="flow-title">机器学习基本流程</div>
+      <div class="flow">
+        <div class="flow-step"><span class="fs-n">1</span><span class="fs-t">数据收集</span><span class="fs-s">原始素材</span></div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step"><span class="fs-n">2</span><span class="fs-t">特征与划分</span><span class="fs-s">训练 / 测试</span></div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step"><span class="fs-n">3</span><span class="fs-t">选择模型</span><span class="fs-s">假设空间</span></div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step"><span class="fs-n">4</span><span class="fs-t">训练优化</span><span class="fs-s">损失函数</span></div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step"><span class="fs-n">5</span><span class="fs-t">评估迭代</span><span class="fs-s">泛化能力</span></div>
+      </div>
+    </div>
+
+    <div class="paradigm-grid">
+      <div class="para-card reveal">
+        <div class="para-head">
+          <div class="para-ico blue">①</div>
+          <h3>监督学习</h3>
+        </div>
+        <p class="para-en">Supervised Learning</p>
+        <p class="para-desc">训练数据<strong>带有正确答案</strong>。模型学习「特征 → 标签」的映射，用于分类与回归。</p>
+        <div class="para-meta"><span>学习信号：标签</span><span>典型任务：分类 / 回归</span></div>
+        <div class="para-ex">课件例子 · 用颜色、大小判断水果种类</div>
+      </div>
+      <div class="para-card reveal">
+        <div class="para-head">
+          <div class="para-ico teal">②</div>
+          <h3>无监督学习</h3>
+        </div>
+        <p class="para-en">Unsupervised Learning</p>
+        <p class="para-desc">数据<strong>没有预先答案</strong>，模型自行发现结构与相似性。</p>
+        <div class="para-meta"><span>学习信号：数据分布</span><span>典型任务：聚类 / 降维</span></div>
+        <div class="para-ex">课件例子 · 顾客分群、异常交易筛查</div>
+      </div>
+      <div class="para-card para-card-hot reveal">
+        <div class="para-badge">本项目的基石</div>
+        <div class="para-head">
+          <div class="para-ico purple">③</div>
+          <h3>强化学习</h3>
+        </div>
+        <p class="para-en">Reinforcement Learning</p>
+        <p class="para-desc">智能体通过<strong>行动与环境互动</strong>，依据奖励或惩罚改进策略——没有标准答案，只有长期回报。</p>
+        <div class="para-meta"><span>学习信号：奖励反馈</span><span>典型任务：序贯决策</span></div>
+        <div class="para-ex">课件例子 · 围棋国手、AI 游戏、机器人控制</div>
+      </div>
+    </div>
+
+    <div class="compare-note reveal">
+      <span class="cn-icon">💡</span>
+      <p><strong>一句话辨析：</strong>监督学习看「答案」，无监督学习找「结构」，强化学习依据「行动后果」改进策略。第三章的 AI 游戏，正是强化学习最直观的试验场。</p>
+    </div>
+  </section>
+
+  <!-- ============ CHAPTER 3 ============ -->
+  <section class="chapter chapter-dark" id="ch3">
+    <div class="cd-glow"></div>
+    <div class="chapter-head reveal">
+      <div class="ch-label ch-label-light"><span class="ch-line"></span> 作业三 · 重点研究项目</div>
+      <h2 class="light-title">AI 游戏：<span class="hl-gold">让智能体学会决策</span></h2>
+      <p class="ch-lead ch-lead-light">课件「人工智能应用」篇把 AI 游戏归为「策略学习」。我想深入的问题是：一个智能体能不能在没有人告诉它规则答案的情况下，仅靠奖励反馈，自己学会玩一个游戏？下面是一份完整的研究提案。</p>
+    </div>
+
+    <div class="research-meta reveal">
+      <div class="rm-item"><span class="rm-k">研究主题</span><span class="rm-v">基于强化学习的游戏智能体策略研究</span></div>
+      <div class="rm-item"><span class="rm-k">核心问题</span><span class="rm-v">稀疏奖励下，智能体如何高效学会决策策略</span></div>
+      <div class="rm-item"><span class="rm-k">知识来源</span><span class="rm-v">课件第 13–16、33 节 · 学习方法 / 神经网络 / AI 游戏</span></div>
+    </div>
+
+    <div class="q-block reveal">
+      <div class="q-label">研究问题拆解</div>
+      <div class="q-grid">
+        <div class="q-card"><span class="q-n">Q1</span><p>智能体如何从零开始，在没有先验规则的前提下学会游戏的基本操作？</p></div>
+        <div class="q-card"><span class="q-n">Q2</span><p>奖励设计（reward shaping）如何影响学习效率与最终策略的稳定性？</p></div>
+        <div class="q-card"><span class="q-n">Q3</span><p>不同算法在样本效率与收敛速度上的差异有多大？</p></div>
+      </div>
+    </div>
+
+    <div class="tech-wrap reveal">
+      <div class="tech-title">技术路线</div>
+      <div class="tech-flow">
+        <div class="tech-node"><div class="tn-ico">🎮</div><h4>环境层</h4><p>Gym / 简易网格游戏，定义状态、动作、奖励接口</p></div>
+        <span class="tn-arrow">→</span>
+        <div class="tech-node"><div class="tn-ico">🧠</div><h4>算法层</h4><p>从 Q-learning 到 DQN，对比价值学习与策略梯度</p></div>
+        <span class="tn-arrow">→</span>
+        <div class="tech-node"><div class="tn-ico">📈</div><h4>评估层</h4><p>累计回报曲线、收敛速度、策略鲁棒性</p></div>
+      </div>
+    </div>
+
+    <div class="method-grid">
+      <div class="method-card reveal">
+        <h4>实验设计</h4>
+        <ul>
+          <li><span>基线</span>随机策略作为对照</li>
+          <li><span>对照</span>Q-learning（表格型）vs DQN（深度）</li>
+          <li><span>变量</span>奖励密度、学习率、探索率 ε</li>
+          <li><span>指标</span>每回合累计回报、达标回合数</li>
+        </ul>
+      </div>
+      <div class="method-card reveal">
+        <h4>预期难点</h4>
+        <ul>
+          <li><span>稀疏奖励</span>多数动作无即时反馈，学习信号弱</li>
+          <li><span>探索利用</span>ε-greedy 在探索与利用间权衡</li>
+          <li><span>稳定性</span>深度网络易出现训练震荡</li>
+          <li><span>泛化</span>策略能否迁移到相似场景</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="roadmap reveal">
+      <div class="roadmap-title">研究里程碑</div>
+      <div class="roadmap-track">
+        <div class="rm-phase"><div class="rp-dot done"></div><div class="rp-num">阶段一</div><div class="rp-t">理论准备</div><div class="rp-d">梳理强化学习与神经网络基础</div></div>
+        <div class="rm-phase"><div class="rp-dot active"></div><div class="rp-num">阶段二</div><div class="rp-t">环境搭建</div><div class="rp-d">构建可运行的最小游戏环境</div></div>
+        <div class="rm-phase"><div class="rp-dot"></div><div class="rp-num">阶段三</div><div class="rp-t">算法实验</div><div class="rp-d">实现并对比多种学习算法</div></div>
+        <div class="rm-phase"><div class="rp-dot"></div><div class="rp-num">阶段四</div><div class="rp-t">总结展望</div><div class="rp-d">分析实验结果，形成研究报告</div></div>
+      </div>
+    </div>
+
+    <div class="outcome reveal">
+      <span class="oc-ico">🎯</span>
+      <div><h4>预期成果</h4><p>一个可运行的游戏智能体演示、一份对比实验数据，以及一份说明「智能体如何通过学习形成策略」的研究报告——把课件里抽象的「策略学习」变成一个看得见的结果。</p></div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="about" id="about">
+    <div class="about-inner reveal">
+      <div class="about-mark">AI</div>
+      <h2>关于这份档案</h2>
+      <p>这是《人工智能通识》课程的三次作业合集。它记录了从「体验智能」到「理解智能」，再到「创造智能」的完整学习路径。内容持续更新中，第三章 AI 游戏为正在深入进行的研究项目。</p>
+      <div class="about-tags">
+        <span>AI Agent</span><span>机器学习</span><span>强化学习</span><span>AI 游戏</span><span>课程作业</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p>人工智能通识 · 课程作业作品集 &nbsp;·&nbsp; Built with curiosity &amp; a little help from an Agent</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
