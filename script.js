@@ -1,57 +1,181 @@
-// ===== 滚动进度条 & 导航状态 =====
+// ===== 首页项目列表：从 projects-data.js 渲染 =====
+const homeProjects = Array.isArray(window.HECTOR_PROJECTS) ? window.HECTOR_PROJECTS : [];
+const projectList = document.getElementById('projectList');
+if (projectList) {
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[ch]);
+  projectList.innerHTML = homeProjects.map((p) => {
+    const badge = p.badge ? ` <span class="p-badge">${esc(p.badge)}</span>` : '';
+    const hot = p.badge ? ' p-hot' : '';
+    return `
+      <article class="project-item${hot}">
+        <span class="p-num">${esc(p.num)}</span>
+        <div class="p-main">
+          <h3>${esc(p.homeTitle)}${badge}</h3>
+          <p>${esc(p.homeDesc)}</p>
+          <div class="p-tags">${esc(p.homeTags)}</div>
+          <a href="projects.html#${esc(p.id)}" class="p-detail">查看详情 <span>↗</span></a>
+        </div>
+      </article>`;
+  }).join('');
+}
+
+// ===== 欢迎页：逐字浮现 + 部分闪烁 =====
+const title = document.getElementById('heroTitle');
+const text = "HI,I'M HECTOR";
+title.textContent = '';
+[...text].forEach((ch, i) => {
+  const span = document.createElement('span');
+  span.className = 'letter';
+  if (ch === ' ') {
+    span.classList.add('space');
+  } else {
+    span.textContent = ch;
+    if ([1, 5, 9].includes(i)) span.classList.add('twinkle'); // 部分字符闪烁
+  }
+  span.style.animationDelay = (0.3 + i * 0.11) + 's';
+  title.appendChild(span);
+});
+const caret = document.createElement('span');
+caret.className = 'hero-caret';
+title.appendChild(caret);
+
+// ===== 光标反馈：光晕 + 背景视差 + 漂浮元素 =====
+const glow = document.getElementById('cursorGlow');
+const blobs = document.querySelectorAll('.blob');
+const floaties = document.querySelectorAll('.floaty');
+let mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my;
+
+addEventListener('mousemove', (e) => {
+  mx = e.clientX; my = e.clientY;
+  glow.classList.add('show');
+}, { passive: true });
+document.addEventListener('mouseleave', () => glow.classList.remove('show'));
+
+function tick() {
+  cx += (mx - cx) * 0.12;
+  cy += (my - cy) * 0.12;
+  glow.style.left = cx + 'px';
+  glow.style.top = cy + 'px';
+  const dx = cx - innerWidth / 2, dy = cy - innerHeight / 2;
+  blobs.forEach((b, i) => {
+    const f = (i + 1) * 0.012;
+    b.style.transform = `translate(${dx * f}px, ${dy * f}px)`;
+  });
+  floaties.forEach(f => {
+    const d = parseFloat(f.dataset.depth) || 1;
+    f.style.marginLeft = (dx * d * 0.012) + 'px';
+    f.style.marginTop = (dy * d * 0.012) + 'px';
+  });
+  requestAnimationFrame(tick);
+}
+tick();
+
+// ===== 点击冒气泡互动 =====
+const bubbleLayer = document.getElementById('bubbleLayer');
+const EMOJIS = ['✨', '💗', '⭐', '🫧', '🌈', '☁️', '🍭', '🌷'];
+function popBubbles(x, y, n = 4) {
+  for (let i = 0; i < n; i++) {
+    const b = document.createElement('span');
+    b.className = 'bubble';
+    b.textContent = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+    b.style.left = (x + (Math.random() - .5) * 60) + 'px';
+    b.style.top = (y + Math.random() * 20) + 'px';
+    b.style.setProperty('--dx', ((Math.random() - .5) * 90) + 'px');
+    b.style.animationDelay = (i * 0.06) + 's';
+    bubbleLayer.appendChild(b);
+    setTimeout(() => b.remove(), 1800);
+  }
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('a, button, input, textarea, label')) return;
+  popBubbles(e.clientX, e.clientY, 3);
+});
+document.getElementById('sayHi').addEventListener('click', (e) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  popBubbles(r.left + r.width / 2, r.top, 8);
+  const status = document.getElementById('formStatus');
+  status.textContent = 'Hi 很高兴认识你！';
+  setTimeout(() => { status.textContent = ''; }, 2500);
+});
+
+// ===== 滚动进度 & 导航高亮 =====
 const progress = document.getElementById('scrollProgress');
 const header = document.getElementById('siteHeader');
-const sections = ['ch1', 'ch2', 'ch3', 'about'].map(id => document.getElementById(id));
-const navLinks = Array.from(document.querySelectorAll('[data-nav]'));
-
+const navLinks = [...document.querySelectorAll('#navLinks a')];
+const pages = ['home', 'projects', 'feedback'].map(id => document.getElementById(id));
 function onScroll() {
-  const scrollTop = window.scrollY || document.documentElement.scrollTop;
-  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-  progress.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
-
-  header.classList.toggle('scrolled', scrollTop > 20);
-
-  // 当前章节高亮
-  let current = '';
-  const marker = scrollTop + window.innerHeight * 0.35;
-  sections.forEach(sec => {
-    if (sec && sec.offsetTop <= marker) current = sec.id;
-  });
-  navLinks.forEach(a => {
-    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
-  });
+  const top = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+  progress.style.width = (max > 0 ? (top / max) * 100 : 0) + '%';
+  header.classList.toggle('scrolled', top > 30);
+  let cur = 'home';
+  const marker = top + innerHeight * 0.45;
+  pages.forEach(p => { if (p.offsetTop <= marker) cur = p.id; });
+  navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
 }
-window.addEventListener('scroll', onScroll, { passive: true });
+addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
 // ===== 移动端菜单 =====
-const navToggle = document.getElementById('navToggle');
-const navMenu = document.getElementById('navLinks');
-navToggle.addEventListener('click', () => {
-  const open = navMenu.classList.toggle('open');
-  navToggle.setAttribute('aria-expanded', String(open));
+const toggle = document.getElementById('navToggle');
+const menu = document.getElementById('navLinks');
+toggle.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  toggle.setAttribute('aria-expanded', String(open));
 });
 navLinks.forEach(a => a.addEventListener('click', () => {
-  navMenu.classList.remove('open');
-  navToggle.setAttribute('aria-expanded', 'false');
+  menu.classList.remove('open');
+  toggle.setAttribute('aria-expanded', 'false');
 }));
 
-// ===== 滚动入场动画 =====
-const revealEls = document.querySelectorAll('.reveal');
+// ===== 入场动画 =====
+const reveals = document.querySelectorAll('.reveal');
 if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry, i) => {
-      if (entry.isIntersecting) {
-        const el = entry.target;
-        // 同组内做轻微错峰
-        const siblings = Array.from(el.parentElement.children).filter(c => c.classList.contains('reveal'));
-        const delay = siblings.length > 1 ? Math.min(siblings.indexOf(el), 4) * 70 : 0;
-        setTimeout(() => el.classList.add('visible'), delay);
-        observer.unobserve(el);
-      }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add('visible'); io.unobserve(en.target); }
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-  revealEls.forEach(el => observer.observe(el));
-} else {
-  revealEls.forEach(el => el.classList.add('visible'));
+  }, { threshold: 0.1 });
+  reveals.forEach(el => io.observe(el));
+} else reveals.forEach(el => el.classList.add('visible'));
+
+// ===== 留言（本地存储） =====
+const form = document.getElementById('feedbackForm');
+const status = document.getElementById('formStatus');
+const list = document.getElementById('messageList');
+const items = document.getElementById('mlItems');
+const countEl = document.getElementById('msgCount');
+const KEY = 'hector_feedback';
+function load() {
+  let msgs = [];
+  try { msgs = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+  items.innerHTML = '';
+  countEl.textContent = msgs.length;
+  list.hidden = msgs.length === 0;
+  msgs.slice().reverse().forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'ml-item';
+    const strong = document.createElement('strong'); strong.textContent = m.name;
+    const time = document.createElement('time'); time.textContent = new Date(m.time).toLocaleString('zh-CN');
+    const p = document.createElement('p'); p.textContent = m.message;
+    div.append(strong, time, p);
+    items.appendChild(div);
+  });
 }
+load();
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = document.getElementById('fbName').value.trim();
+  const email = document.getElementById('fbEmail').value.trim();
+  const message = document.getElementById('fbMessage').value.trim();
+  if (!name || !message) return;
+  let msgs = [];
+  try { msgs = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (err) {}
+  msgs.push({ name, email, message, time: Date.now() });
+  try { localStorage.setItem(KEY, JSON.stringify(msgs)); } catch (err) {}
+  load();
+  form.reset();
+  status.textContent = '✓ 收到啦，谢谢你！';
+  setTimeout(() => { status.textContent = ''; }, 3000);
+});

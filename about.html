@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>深入了解 · Hector</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="about.css" />
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true">
+    <span class="blob blob-1"></span><span class="blob blob-2"></span>
+    <span class="blob blob-3"></span><span class="blob blob-4"></span>
+    <div class="bg-noise"></div>
+  </div>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- 导航 -->
+  <header class="site-header" id="siteHeader">
+    <nav class="nav">
+      <a href="index.html" class="brand" data-nav>Hector<span>.</span></a>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" data-nav>返回主页</a>
+        <a href="#music" class="active" data-nav>音乐</a>
+        <a href="#game" data-nav>游戏</a>
+        <a href="#sport" data-nav>体育</a>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 封面屏 -->
+    <section class="screen about-cover" id="cover">
+      <div class="hero-center reveal">
+        <div class="hero-eyebrow">A LITTLE MORE ABOUT ME</div>
+        <h2 class="cover-title">深入了解我</h2>
+        <p class="lead">音乐、游戏、体育——三个让我着迷的世界</p>
+        <a href="#music" class="deep-link">往下看看 <span>→</span></a>
+      </div>
+      <a href="#music" class="scroll-cue" aria-label="向下"><span>继续</span><span class="cue-line"><i></i></span></a>
+    </section>
+
+    <!-- ===== 分栏 1：音乐（流行 · 虚化专辑封面） ===== -->
+    <section class="screen col-screen theme-music" id="music">
+      <div class="album-bg" aria-hidden="true">
+        <div class="album-slide" style="background-image:url('assets/music/hcy/hcy-newworld.jpg')"></div>
+        <div class="album-slide" style="background-image:url('assets/music/hcy/hcy-hope.jpg')"></div>
+        <div class="album-slide" style="background-image:url('assets/music/hcy/hcy-tippingpoint.jpg')"></div>
+        <div class="album-slide" style="background-image:url('assets/music/hcy/hcy-h.jpg')"></div>
+        <div class="album-slide" style="background-image:url('assets/music/hcy/hcy-gift.webp')"></div>
+        <div class="album-slide" style="background-image:url('assets/music/hcy/hcy-alien.webp')"></div>
+        <div class="album-slide" style="background-image:url('assets/music/taylor/taylor-1989.jpg')"></div>
+        <div class="album-slide" style="background-image:url('assets/music/taylor/taylor-folklore.jpg')"></div>
+        <div class="album-slide" style="background-image:url('assets/music/taylor/taylor-lover.jpg')"></div>
+        <div class="album-slide" style="background-image:url('assets/music/taylor/taylor-reputation.jpg')"></div>
+        <div class="album-slide" style="background-image:url('assets/music/taylor/taylor-showgirl.jpg')"></div>
+        <div class="album-veil"></div>
+      </div>
+      <div class="col-inner reveal">
+        <div class="col-head">
+          <div class="page-tag">01 / MUSIC</div>
+          <div class="col-emoji">🎵</div>
+          <h2>音乐</h2>
+          <p class="col-sub">偏爱流行，循环不止</p>
+        </div>
+        <div class="col-body">
+          <p class="col-lead">从华晨宇到 Taylor Swift，从陶喆到 Post Malone——好的旋律从不挑语言。</p>
+          <p class="col-text">这里是你音乐世界的占位区：喜欢的类型、最近单曲循环的歌、某首歌背后的记忆……等你来填。背景的黑胶墙会一直缓缓转动。</p>
+          <div class="artist-tags"><span>华晨宇</span><span>Taylor Swift</span><span>Post Malone</span><span>陶喆</span><span>胡彦斌</span><span>邓紫棋</span></div>
+          <a href="playlist.html" class="playlist-btn">
+            <span class="playlist-icon">♪</span>
+            <span class="playlist-text">听听我的歌单</span>
+            <span class="playlist-arrow">↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 分栏 2：游戏（像素风 · 主机元素） ===== -->
+    <section class="screen col-screen theme-game" id="game">
+      <!-- 全屏视频背景：静音自动循环，点声音按钮开启 -->
+      <video class="scene-video-bg" id="gameVideo" autoplay muted loop playsinline preload="metadata" poster="assets/video/gta6-cover.jpg">
+        <source src="assets/video/gta6-sound-web.mp4" type="video/mp4" />
+      </video>
+      <div class="game-video-shade" aria-hidden="true"></div>
+      <button class="sound-toggle" data-video="gameVideo" aria-label="开启游戏区声音" title="开启/关闭声音">
+        <span class="sound-icon">🔇</span><span class="sound-label">开启声音</span>
+      </button>
+      <div class="pixel-bg" aria-hidden="true">
+        <span class="pixel-cloud c1"></span><span class="pixel-cloud c2"></span><span class="pixel-cloud c3"></span>
+        <img class="console console-ps5" src="https://commons.wikimedia.org/wiki/Special:FilePath/PlayStation_5_and_DualSense_with_transparent_background.png?width=500" alt="" />
+        <img class="console console-switch" src="https://commons.wikimedia.org/wiki/Special:FilePath/Nintendo-Switch-Console-Docked-wJoyConRB.jpg?width=500" alt="" />
+        <span class="pixel-deco d1">🕹️</span><span class="pixel-deco d2">👾</span>
+        <span class="pixel-deco d3">🎮</span><span class="pixel-deco d4">💾</span>
+      </div>
+      <div class="col-inner game-inner reveal">
+        <div class="col-head">
+          <div class="page-tag">02 / GAME</div>
+          <div class="col-emoji">🎮</div>
+          <h2>游戏</h2>
+          <p class="col-sub">PRESS START</p>
+        </div>
+        <div class="col-body">
+          <p class="col-lead">从 PS5 到 Switch，游戏是另一个我可以尽情探索的世界。</p>
+          <!-- 游戏墙：实体游戏光盘（双排滚动） -->
+          <div class="game-wall" id="gameWall">
+            <div class="wall-track wall-track-a">
+              <div class="game-disc"><img src="assets/games/eldenring.jpg" alt="艾尔登法环" /><span class="disc-name">ELDEN RING</span></div>
+              <div class="game-disc"><img src="assets/games/spiderman.jpg" alt="漫威蜘蛛侠" /><span class="disc-name">SPIDER-MAN</span></div>
+              <div class="game-disc"><img src="assets/games/godofwar.jpg" alt="战神" /><span class="disc-name">GOD OF WAR</span></div>
+              <div class="game-disc"><img src="assets/games/wukong.jpg" alt="黑神话悟空" /><span class="disc-name">BLACK MYTH</span></div>
+              <div class="game-disc"><img src="assets/games/hollowknight.jpg" alt="空洞骑士" /><span class="disc-name">HOLLOW KNIGHT</span></div>
+              <div class="game-disc"><img src="assets/games/hogwarts.jpg" alt="霍格沃茨之遗" /><span class="disc-name">HOGWARTS</span></div>
+              <div class="game-disc"><img src="assets/games/lastofus.jpg" alt="最后生还者" /><span class="disc-name">LAST OF US</span></div>
+              <div class="game-disc"><img src="assets/games/hades.jpg" alt="哈迪斯" /><span class="disc-name">HADES</span></div>
+              <div class="game-disc"><img src="assets/games/re2.jpg" alt="生化危机2 重制版" /><span class="disc-name">RESIDENT EVIL 2</span></div>
+              <div class="game-disc"><img src="assets/games/re3.jpg" alt="生化危机3 重制版" /><span class="disc-name">RESIDENT EVIL 3</span></div>
+            </div>
+            <div class="wall-track wall-track-b">
+              <div class="game-disc"><img src="assets/games/re4.jpg" alt="生化危机4 重制版" /><span class="disc-name">RESIDENT EVIL 4</span></div>
+              <div class="game-disc"><img src="assets/games/revillage.jpg" alt="生化危机 村庄" /><span class="disc-name">RE: VILLAGE</span></div>
+              <div class="game-disc"><img src="assets/games/re7.jpg" alt="生化危机7" /><span class="disc-name">RESIDENT EVIL 7</span></div>
+              <div class="game-disc"><img src="assets/games/re6.jpg" alt="生化危机6" /><span class="disc-name">RESIDENT EVIL 6</span></div>
+              <div class="game-disc"><img src="assets/games/mario-wonder.jpg" alt="超级马里奥 惊奇" /><span class="disc-name">MARIO WONDER</span></div>
+              <div class="game-disc"><img src="assets/games/mario-kart7.jpg" alt="马里奥赛车7" /><span class="disc-name">MARIO KART 7</span></div>
+              <div class="game-disc"><img src="assets/games/mario-bros.jpg" alt="超级马里奥兄弟" /><span class="disc-name">SUPER MARIO BROS.</span></div>
+              <div class="game-disc"><img src="assets/games/eldenring.jpg" alt="艾尔登法环" /><span class="disc-name">ELDEN RING</span></div>
+              <div class="game-disc"><img src="assets/games/wukong.jpg" alt="黑神话悟空" /><span class="disc-name">BLACK MYTH</span></div>
+              <div class="game-disc"><img src="assets/games/hades.jpg" alt="哈迪斯" /><span class="disc-name">HADES</span></div>
+            </div>
+          </div>
+          <p class="game-hint">▶ 悬停暂停 · 点击拿起光盘 · 背景是 GTA VI 预告</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 分栏 3：体育（WWE / UFC · KO 与夺冠） ===== -->
+    <section class="screen col-screen theme-sport" id="sport">
+      <!-- 全屏视频背景：静音自动循环，点声音按钮开启 -->
+      <video class="scene-video-bg" id="sportVideo" autoplay muted loop playsinline preload="metadata" poster="assets/video/wwe-cover.jpg">
+        <source src="assets/video/wwe-sound-web.mp4" type="video/mp4" />
+      </video>
+      <div class="sport-bg" aria-hidden="true">
+        <div class="sport-shade"></div>
+        <span class="sport-word">KO!</span>
+      </div>
+      <button class="sound-toggle" data-video="sportVideo" aria-label="开启体育区声音" title="开启/关闭声音">
+        <span class="sound-icon">🔇</span><span class="sound-label">开启声音</span>
+      </button>
+      <div class="col-inner reveal">
+        <div class="col-head">
+          <div class="page-tag">03 / SPORT</div>
+          <div class="col-emoji">🥊</div>
+          <h2>体育</h2>
+          <p class="col-sub">为每一次 KO 屏住呼吸</p>
+        </div>
+        <div class="col-body">
+          <p class="col-lead">WWE 的舞台、UFC 的笼子——那种一秒定胜负的张力，最让人上头。</p>
+          <p class="col-text">这里是你体育世界的占位区：喜欢的选手、印象最深的一场比赛、夺冠那一刻的心情……等你来填。</p>
+          <div class="artist-tags">
+            <span>WWE</span><span>UFC</span>
+            <button type="button" class="tag-btn" id="openWrestlers">🥊 喜欢的选手 ↗</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 选手弹窗 ===== -->
+    <div class="wrestler-modal" id="wrestlerModal" role="dialog" aria-modal="true" aria-labelledby="wrestlerTitle" hidden>
+      <div class="modal-backdrop" data-close></div>
+      <div class="modal-panel">
+        <button type="button" class="modal-close" data-close aria-label="关闭">✕</button>
+        <div class="modal-header">
+          <div class="page-tag">MY FAVORITES</div>
+          <h2 id="wrestlerTitle">喜欢的选手</h2>
+          <p>擂台上的那些瞬间，让我一次次屏住呼吸。</p>
+        </div>
+        <div class="wrestler-grid">
+          <article class="wcard">
+            <div class="wcard-photo"><img src="assets/sport/cody.jpg" alt="科迪·罗兹" /></div>
+            <div class="wcard-info">
+              <h3>科迪·罗兹 <small>Cody Rhodes</small></h3>
+              <p class="wcard-nick">美国之梦 · The American Nightmare</p>
+              <p>出生于摔角世家，2022 年回归 WWE，2024 与 2025 连续两年在摔角狂热夺冠，终结了罗曼·雷恩斯的统治。</p>
+              <div class="wcard-tags"><span>2× 摔角狂热主赛胜者</span><span>WWE 冠军</span></div>
+            </div>
+          </article>
+          <article class="wcard">
+            <div class="wcard-photo"><img src="assets/sport/seth.jpg" alt="塞斯·罗林斯" /></div>
+            <div class="wcard-info">
+              <h3>塞斯·罗林斯 <small>Seth Rollins</small></h3>
+              <p class="wcard-nick">建筑师 · The Architect</p>
+              <p>首位 NXT 冠军，"圣盾"成员。2015 年在摔角狂热 31 兑现合约公文包，上演"世纪之窃"。</p>
+              <div class="wcard-tags"><span>大满贯冠军</span><span>6× 世界冠军</span></div>
+            </div>
+          </article>
+          <article class="wcard">
+            <div class="wcard-photo"><img src="assets/sport/roman.jpg" alt="罗曼·雷恩斯" /></div>
+            <div class="wcard-info">
+              <h3>罗曼·雷恩斯 <small>Roman Reigns</small></h3>
+              <p class="wcard-nick">部落酋长 · The Tribal Chief</p>
+              <p>"圣盾"成员之一，以"血亲家族"剧情统治 WWE 长达数年，是近代最具压迫感的反派 champion。</p>
+              <div class="wcard-tags"><span>WWE 环球冠军</span><span>皇家大战胜者</span></div>
+            </div>
+          </article>
+          <article class="wcard">
+            <div class="wcard-photo"><img src="assets/sport/drew.jpg" alt="德鲁·麦金太尔" /></div>
+            <div class="wcard-info">
+              <h3>德鲁·麦金太尔 <small>Drew McIntyre</small></h3>
+              <p class="wcard-nick">苏格兰勇士 · The Scottish Warrior</p>
+              <p>苏格兰选手，2020 年赢得皇家大战，并在摔角狂热 36 击败布洛克·莱斯纳夺得 WWE 冠军。</p>
+              <div class="wcard-tags"><span>皇家大战胜者</span><span>WWE 冠军</span></div>
+            </div>
+          </article>
+          <article class="wcard">
+            <div class="wcard-photo"><img src="assets/sport/asuka.jpg" alt="明日华" /></div>
+            <div class="wcard-info">
+              <h3>明日华 <small>Asuka</small></h3>
+              <p class="wcard-nick">女武神 · The Empress of Tomorrow</p>
+              <p>日本女子摔角手，以强硬的踢击和"明日华锁"闻名，曾保持 NXT 女子冠军超长连胜纪录。</p>
+              <div class="wcard-tags"><span>NXT 女子冠军</span><span>女子皇家大战胜者</span></div>
+            </div>
+          </article>
+          <article class="wcard">
+            <div class="wcard-photo"><img src="assets/sport/kairi.jpg" alt="宝城海里" /></div>
+            <div class="wcard-info">
+              <h3>宝城海里 <small>Kairi Sane</small></h3>
+              <p class="wcard-nick">海盗公主 · The Pirate Princess</p>
+              <p>日本选手，前 NXT 女子冠军，标志性招式" Insane Elbow"从第二绳飞扑，动作极具观赏性。</p>
+              <div class="wcard-tags"><span>NXT 女子冠军</span><span>DUMP 冠军</span></div>
+            </div>
+          </article>
+        </div>
+        <p class="modal-foot">照片来自 Wikimedia Commons · 资料整理自百度百科</p>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer"><p>© <span id="year"></span> Hector · 图片素材来自 Wikimedia Commons</p></footer>
+  <script src="about.js"></script>
+</body>
+</html>

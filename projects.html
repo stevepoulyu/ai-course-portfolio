@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Hector 的项目作品集" />
+  <title>我的项目 · Hector</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="projects.css" />
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true">
+    <span class="blob blob-1"></span><span class="blob blob-2"></span>
+    <span class="blob blob-3"></span><span class="blob blob-4"></span>
+    <div class="bg-noise"></div>
+  </div>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- 导航 -->
+  <header class="site-header" id="siteHeader">
+    <nav class="nav">
+      <a href="index.html" class="brand" data-nav>Hector<span>.</span></a>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" data-nav>返回主页</a>
+        <a href="#agent" class="active" data-nav>Agent 体验</a>
+        <a href="#machine-learning" data-nav>机器学习</a>
+        <a href="#ai-game" data-nav>AI 游戏</a>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 封面屏 -->
+    <section class="screen projects-cover" id="cover">
+      <div class="hero-center reveal">
+        <div class="hero-eyebrow">THINGS I MADE</div>
+        <h2 class="cover-title">我的项目</h2>
+        <p class="lead">从体验 Agent，到读懂机器学习，<br />再到一头扎进 AI 游戏的世界。</p>
+
+        <!-- AI 伙伴：点击头像冒出台词 -->
+        <div class="companions" id="companions" aria-label="AI 伙伴">
+          <button class="companion" data-companion="deepseek" type="button" title="DeepSeek">🐳</button>
+          <button class="companion" data-companion="doubao" type="button" title="豆包">🫘</button>
+          <button class="companion" data-companion="chatgpt" type="button" title="ChatGPT">🐉</button>
+          <button class="companion" data-companion="claude" type="button" title="Claude">📜</button>
+          <button class="companion" data-companion="grok" type="button" title="Grok">⚡</button>
+          <button class="companion" data-companion="gemini" type="button" title="Gemini">⭐</button>
+          <button class="companion" data-companion="qwen" type="button" title="千问">🏮</button>
+        </div>
+        <button class="companions-toggle" id="companionsToggle" type="button" aria-pressed="true">
+          <span class="toggle-text">伙伴在场</span>
+        </button>
+
+        <a href="#agent" class="deep-link">往下看看 <span>→</span></a>
+        <p class="keyboard-hint">小提示：按 <kbd>←</kbd> <kbd>→</kbd> 可以切换项目</p>
+      </div>
+      <div class="companion-note" id="companionNote" hidden role="status">
+        <strong id="companionNoteName"></strong>
+        <p id="companionNoteText"></p>
+      </div>
+      <a href="#agent" class="scroll-cue" aria-label="向下"><span>继续</span><span class="cue-line"><i></i></span></a>
+    </section>
+
+    <!-- 三个项目屏：由 projects-data.js 渲染 -->
+    <div id="projectScreens"></div>
+  </main>
+
+  <footer class="site-footer"><p>© <span id="year"></span> Hector</p></footer>
+
+  <script src="projects-data.js"></script>
+  <script src="project-visuals.js"></script>
+  <script src="projects.js"></script>
+</body>
+</html>
