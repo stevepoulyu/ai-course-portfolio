@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="下棋 2.0 · 五子棋：与会自动学习你棋风的大模型对弈，每一位玩家拥有独立训练席位。" />
+  <title>下棋 2.0 · 会学习的五子棋 AI | HECTOR</title>
+  <link rel="stylesheet" href="gomoku-2.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+</head>
+<body>
+  <div class="glow" aria-hidden="true"><span></span><span></span></div>
+
+  <!-- ===== 未登录 / 登录 ===== -->
+  <section class="gate" id="gate">
+    <div class="gate-card">
+      <a class="back" href="ai-game-lab.html#my-games">← 我的游戏</a>
+      <div class="gate-badge">CHESS 2.0 · GOMOKU</div>
+      <h1>会学习你的<br /><span>五子棋 AI</span></h1>
+      <p class="gate-lead">每一步它都在观察你。下得越多，它越懂你的套路。<br />登录后在云端为你单独开一个训练席位，棋风只属于你。</p>
+
+      <div class="login-box" id="loginBox">
+        <label>手机号
+          <div class="phone-row">
+            <span class="prefix">+86</span>
+            <input type="tel" id="phoneInput" maxlength="11" inputmode="numeric" placeholder="请输入 11 位手机号" autocomplete="tel" />
+          </div>
+        </label>
+        <div class="phone-error" id="phoneError" role="alert"></div>
+        <button class="btn btn-primary" id="sendCodeBtn" type="button">获取验证码</button>
+
+        <div class="code-row" id="codeRow" hidden>
+          <label>验证码
+            <input type="text" id="codeInput" maxlength="6" inputmode="numeric" placeholder="6 位验证码" autocomplete="one-time-code" />
+          </label>
+          <button class="btn" id="resendBtn" type="button">重发</button>
+        </div>
+        <div class="login-error" id="loginError" role="alert"></div>
+        <button class="btn btn-primary" id="loginBtn" type="button" hidden>登录并进入训练席位</button>
+
+        <div class="divider"><span>或</span></div>
+        <button class="btn btn-wechat" id="wechatBtn" type="button">微信快捷登录</button>
+        <p class="gate-hint">验证码仅用于区分你的训练席位，不会用于其他用途。</p>
+      </div>
+
+      <div class="signed-line" id="signedLine" hidden>
+        <span class="avatar" id="gateAvatar"> me</span>
+        <span>已登录：<b id="gateName">玩家</b></span>
+        <button class="btn" id="enterBtn" type="button">进入棋局 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 对弈主界面 ===== -->
+  <main class="app" id="app" hidden>
+    <header class="topbar">
+      <div class="brand">CHESS 2.0 <span>·</span> 会学习的五子棋 AI</div>
+      <div class="user-box">
+        <span class="avatar" id="myAvatar"> me</span>
+        <span id="myName">玩家</span>
+        <button class="link-btn" id="logoutBtn" type="button">退出</button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <!-- 棋盘区 -->
+      <section class="board-panel">
+        <div class="board-head">
+          <div class="turn-info" id="turnInfo">轮到你落子（执黑）</div>
+          <div class="status-pill" id="statusPill">思考中…</div>
+        </div>
+
+        <div class="board-wrap">
+          <canvas id="board" width="600" height="600" aria-label="五子棋棋盘"></canvas>
+          <div class="win-overlay" id="winOverlay" hidden>
+            <div class="win-card">
+              <div class="win-title" id="winTitle">你赢了！</div>
+              <div class="win-sub" id="winSub">这一局让 AI 又学到一点。</div>
+              <button class="btn btn-primary" id="playAgainBtn" type="button">再来一局</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="board-actions">
+          <button class="btn" id="undoBtn" type="button">↶ 悔一步</button>
+          <button class="btn" id="newGameBtn" type="button">新的一局</button>
+          <button class="btn btn-ghost" id="historyBtn" type="button">对局记录</button>
+        </div>
+        <p class="board-tip" id="boardTip">AI 的每一步都由云端大模型实时给出；训练数据只保存在你自己的席位里。</p>
+      </section>
+
+      <!-- 侧栏：学习画像 -->
+      <aside class="side">
+        <section class="card profile-card">
+          <div class="card-head">
+            <h2>你的专属训练席位</h2>
+            <span class="seat-id" id="seatId">SEAT ····</span>
+          </div>
+          <div class="level-row">
+            <div class="level-badge" id="levelBadge">Lv.1</div>
+            <div class="level-info">
+              <b id="levelTitle">初识阶段</b>
+              <span id="levelDesc">AI 还不了解你，先下几局看看。</span>
+            </div>
+          </div>
+          <div class="xp-track"><i id="xpBar"></i></div>
+          <div class="stats">
+            <div><span>对局</span><b id="statGames">0</b></div>
+            <div><span>胜</span><b id="statWins">0</b></div>
+            <div><span>负</span><b id="statLosses">0</b></div>
+            <div><span>和</span><b id="statDraws">0</b></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>AI 读到的你的棋风</h2>
+          <div class="tags" id="styleTags"><span class="tag-empty">还没有画像，下完一局后生成</span></div>
+          <p class="note" id="styleNote">你的风格摘要会显示在这里。</p>
+        </section>
+
+        <section class="card">
+          <h2>它的应对笔记 <span class="tiny">越学越针对你</span></h2>
+          <p class="note" id="counterNote">随着对局增加，AI 会写下如何针对你的套路。</p>
+        </section>
+
+        <section class="card">
+          <h2>本局 AI 在想什么</h2>
+          <p class="note" id="aiReason">等待你的第一步…</p>
+          <div class="model-line">模型：<select id="modelSelect" aria-label="选择大模型"></select></div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- 对局记录抽屉 -->
+    <div class="drawer-mask" id="drawerMask" hidden></div>
+    <aside class="drawer" id="drawer" hidden>
+      <div class="drawer-head"><h2>对局记录</h2><button class="link-btn" id="closeDrawer" type="button">关闭</button></div>
+      <div id="gameList" class="game-list"><p class="note">暂无记录。</p></div>
+    </aside>
+  </main>
+
+  <script src="gomoku-2.js"></script>
+</body>
+</html>
