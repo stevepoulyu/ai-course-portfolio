@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI 游戏探索：下棋博弈、强化学习闭环、多智能体互动与智能体评估" />
+  <title>AI 游戏探索 · HECTOR</title>
+  <link rel="stylesheet" href="ai-game-lab.css" />
+</head>
+<body>
+  <div class="lab-bg" aria-hidden="true">
+    <img src="assets/ai-game-pixel/pixel-city.webp" alt="" />
+  </div>
+  <div class="lab-scanlines" aria-hidden="true"></div>
+
+  <header class="lab-header">
+    <nav class="lab-nav">
+      <a class="lab-brand" href="index.html#ai-game">HECTOR<span>.</span></a>
+      <div class="lab-links">
+        <a href="#explore">AI 游戏探索</a>
+        <a href="#workshop">游戏工坊</a>
+        <a href="ai-game.html">迷宫智能体</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===== 板块一：AI 游戏探索 ===== -->
+    <section class="lab-section" id="explore">
+      <div class="lab-shell">
+        <div class="lab-hud">
+          <span>STAGE 01</span>
+          <span class="lab-hud-title">AI GAME EXPLORER</span>
+          <span>SOURCE · CH.32 / 33</span>
+        </div>
+
+        <div class="lab-intro">
+          <div class="lab-kicker">FROM BOARD GAMES TO LEARNING AGENTS</div>
+          <h1 class="lab-title">AI 游戏探索</h1>
+          <p class="lab-lead">从会下棋，到会在动态世界里行动。<br />照着课件的四个关键问题，一步步拆开游戏智能体是怎么做出来的。</p>
+        </div>
+
+        <div class="lab-tabs" role="tablist" aria-label="AI 游戏探索主题">
+          <button class="lab-tab active" data-tab="chess" role="tab" aria-selected="true">01 下棋博弈</button>
+          <button class="lab-tab" data-tab="rl" role="tab" aria-selected="false">02 强化学习</button>
+          <button class="lab-tab" data-tab="multi" role="tab" aria-selected="false">03 多智能体</button>
+          <button class="lab-tab" data-tab="eval" role="tab" aria-selected="false">04 智能体评估</button>
+        </div>
+
+        <div class="lab-panels">
+          <!-- 1. 下棋博弈 -->
+          <article class="lab-panel active" id="panel-chess" data-panel="chess" role="tabpanel">
+            <div class="panel-copy">
+              <div class="panel-index">01 / BOARD GAME</div>
+              <h2>下棋：搜索与评价一起决定棋力</h2>
+              <ul class="point-list">
+                <li><b>极小极大搜索</b>：我方最大化收益，对方最小化收益，向前展开若干步再回传局面评价。</li>
+                <li><b>Alpha-Beta 剪枝</b>：跳过不可能改变最终选择的分支，省下计算量。</li>
+                <li><b>AlphaGo</b>：蒙特卡洛树搜索把算力用在关键走法；策略网络提示“先试哪里”，价值网络估计“局面多好”。</li>
+                <li><b>自我对弈</b>：用新棋局和新结果持续训练模型，但始终受规则与奖励边界约束。</li>
+              </ul>
+              <p class="panel-note">课件依据：第 32 节「围棋国手」、第 33 节「AI游戏」</p>
+            </div>
+            <div class="panel-widget">
+              <div class="widget-head"><span>MINI MAX · 井字棋</span><span id="ticStatus">你执 X，AI 执 O</span></div>
+              <div class="tic-layout">
+                <div class="tic-board" id="ticBoard" aria-label="井字棋棋盘">
+                  <button class="tic-cell" data-cell="0" aria-label="第 1 格"></button>
+                  <button class="tic-cell" data-cell="1" aria-label="第 2 格"></button>
+                  <button class="tic-cell" data-cell="2" aria-label="第 3 格"></button>
+                  <button class="tic-cell" data-cell="3" aria-label="第 4 格"></button>
+                  <button class="tic-cell" data-cell="4" aria-label="第 5 格"></button>
+                  <button class="tic-cell" data-cell="5" aria-label="第 6 格"></button>
+                  <button class="tic-cell" data-cell="6" aria-label="第 7 格"></button>
+                  <button class="tic-cell" data-cell="7" aria-label="第 8 格"></button>
+                  <button class="tic-cell" data-cell="8" aria-label="第 9 格"></button>
+                </div>
+                <div class="tic-side">
+                  <div class="stat-box"><span>搜索节点</span><b id="ticNodes">0</b></div>
+                  <div class="stat-box"><span>剪枝次数</span><b id="ticPrunes">0</b></div>
+                  <div class="stat-box"><span>结果</span><b id="ticResult">进行中</b></div>
+                  <button class="lab-btn" id="ticReset">重置棋局</button>
+                </div>
+              </div>
+              <p class="widget-tip">每走一步，AI 都会用带 Alpha-Beta 剪枝的极小极大搜索选点。</p>
+            </div>
+          </article>
+
+          <!-- 2. 强化学习 -->
+          <article class="lab-panel" id="panel-rl" data-panel="rl" role="tabpanel" hidden>
+            <div class="panel-copy">
+              <div class="panel-index">02 / REINFORCEMENT LEARNING</div>
+              <h2>强化学习：观察、动作、奖励的闭环</h2>
+              <ul class="point-list">
+                <li><b>观察 Observation</b>：智能体读取屏幕或状态，不直接拿到“标准答案”。</li>
+                <li><b>动作 Action</b>：在可选动作里选择一步，比如托板左移、右移或不动。</li>
+                <li><b>奖励 Reward</b>：评价一串动作的最终结果，而不是逐句告诉它对不对。</li>
+                <li><b>探索与利用</b>：ε 越大越愿意试新动作；训练中逐步把有效策略固化下来。</li>
+              </ul>
+              <p class="panel-note">课件例子：打砖块智能体从画面中识别小球、托板与砖块，再从得分中学习。</p>
+            </div>
+            <div class="panel-widget">
+              <div class="widget-head"><span>CATCH THE BALL · Q-LEARNING</span><span id="rlModeText">手动模式</span></div>
+              <canvas id="rlCanvas" width="360" height="220" tabindex="0" aria-label="接球强化学习演示"></canvas>
+              <div class="stat-grid">
+                <div class="stat-box"><span>轮次</span><b id="rlEpisode">0</b></div>
+                <div class="stat-box"><span>累计奖励</span><b id="rlReward">0</b></div>
+                <div class="stat-box"><span>上次动作</span><b id="rlAction">—</b></div>
+                <div class="stat-box"><span>ε 探索率</span><b id="rlEpsilonNow">0.30</b></div>
+              </div>
+              <div class="widget-controls">
+                <label>探索率 ε <input type="range" id="rlEps" min="0" max="100" value="30" /></label>
+                <div class="control-buttons">
+                  <button class="lab-btn" id="rlLeft">←</button>
+                  <button class="lab-btn" id="rlRight">→</button>
+                  <button class="lab-btn lab-btn-primary" id="rlAgentBtn">切换智能体</button>
+                  <button class="lab-btn" id="rlReset">重置学习</button>
+                </div>
+              </div>
+              <p class="widget-tip">手动时用方向键或按钮接球；切到智能体后，它会用 Q-learning 自己试错。</p>
+            </div>
+          </article>
+
+          <!-- 3. 多智能体 -->
+          <article class="lab-panel" id="panel-multi" data-panel="multi" role="tabpanel" hidden>
+            <div class="panel-copy">
+              <div class="panel-index">03 / MULTI-AGENT</div>
+              <h2>多智能体：对抗让策略变得更复杂</h2>
+              <ul class="point-list">
+                <li><b>捉迷藏</b>：智能体通过对抗学会利用挡板、箱子等工具改变局面。</li>
+                <li><b>AlphaStar</b>：面对部分可观测、实时变化、需要多单位协同的即时策略游戏。</li>
+                <li>游戏越复杂，策略越丰富；但规则、目标和试错成本仍由环境限定。</li>
+                <li>从屏幕走进现实，还要跨越摩擦、延迟、噪声和安全约束。</li>
+              </ul>
+              <p class="panel-note">试着打开“工具挡板”，看看躲藏者如何利用环境拉开距离。</p>
+            </div>
+            <div class="panel-widget">
+              <div class="widget-head"><span>HIDE & SEEK · 对抗演示</span><span id="multiState">对抗中</span></div>
+              <canvas id="multiCanvas" width="360" height="220" tabindex="0" aria-label="多智能体捉迷藏演示"></canvas>
+              <div class="stat-grid">
+                <div class="stat-box"><span>步数</span><b id="multiSteps">0</b></div>
+                <div class="stat-box"><span>距离</span><b id="multiDist">—</b></div>
+                <div class="stat-box"><span>你</span><b class="seeker-text">搜寻者</b></div>
+                <div class="stat-box"><span>对手</span><b class="hider-text">躲藏者</b></div>
+              </div>
+              <div class="widget-controls">
+                <button class="lab-btn" id="multiTool">工具挡板：关</button>
+                <button class="lab-btn lab-btn-primary" id="multiReset">重新开始</button>
+              </div>
+              <p class="widget-tip">用方向键或 WASD 移动搜寻者；躲藏者每回合都会选择离你更远的可走格。</p>
+            </div>
+          </article>
+
+          <!-- 4. 智能体评估 -->
+          <article class="lab-panel" id="panel-eval" data-panel="eval" role="tabpanel" hidden>
+            <div class="panel-copy">
+              <div class="panel-index">04 / EVALUATION</div>
+              <h2>评估：不同游戏的原始得分不能直接相加</h2>
+              <ul class="point-list">
+                <li><b>对照对象</b>：固定游戏版本，与随机玩家、已知算法或人类基线比较。</li>
+                <li><b>训练预算</b>：写清玩了多少帧、训练多久、用了多少计算；只看最高分可能奖励大量试错。</li>
+                <li><b>多游戏结果</b>：按每个游戏的人类与随机基线标准化，再统计多任务表现。</li>
+                <li><b>近期案例</b>：DreamerV3 用世界模型“先想象再动作”，同一套方法跨 Atari、Minecraft 与机器人任务。</li>
+              </ul>
+              <p class="panel-note">研究来源：DreamerV3 · Nature 2025（课件第 33 节引用）</p>
+            </div>
+            <div class="panel-widget">
+              <div class="widget-head"><span>NORMALIZED SCORE</span><span>标准化得分</span></div>
+              <div class="eval-table">
+                <div class="eval-row eval-head"><span>游戏</span><span>随机</span><span>人类</span><span>智能体</span></div>
+                <div class="eval-row"><span>GAME A</span><input type="number" id="rand1" value="120" /><input type="number" id="human1" value="900" /><input type="number" id="agent1" value="760" /></div>
+                <div class="eval-row"><span>GAME B</span><input type="number" id="rand2" value="80" /><input type="number" id="human2" value="700" /><input type="number" id="agent2" value="300" /></div>
+                <div class="eval-row"><span>GAME C</span><input type="number" id="rand3" value="200" /><input type="number" id="human3" value="1000" /><input type="number" id="agent3" value="950" /></div>
+              </div>
+              <div class="eval-controls">
+                <label>训练预算 <input type="range" id="evalBudget" min="1" max="100" value="20" /><span id="evalBudgetText">20 百万帧</span></label>
+                <button class="lab-btn lab-btn-primary" id="evalCalc">计算标准化得分</button>
+              </div>
+              <div class="eval-bars" id="evalBars"></div>
+              <div class="eval-summary">
+                <div class="stat-box"><span>平均得分</span><b id="evalAvg">—</b></div>
+                <div class="stat-box"><span>每百万帧效率</span><b id="evalEff">—</b></div>
+              </div>
+              <p class="widget-tip">公式：（智能体 − 随机基线）÷（人类基线 − 随机基线）× 100%</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="lab-source">内容整理自老师课件：<a href="https://zhumy.github.io/Introduction_to_Artificial_Intelligence/" target="_blank" rel="noopener noreferrer">人工智能通识 · 第 32 / 33 节 ↗</a></div>
+      </div>
+    </section>
+
+    <!-- ===== 板块二：AI 游戏工坊 ===== -->
+    <section class="lab-section lab-workshop" id="workshop">
+      <div class="lab-shell">
+        <div class="lab-hud">
+          <span>STAGE 02</span>
+          <span class="lab-hud-title">AI GAME WORKSHOP</span>
+          <span>BUILDING · 制作中</span>
+        </div>
+
+        <div class="lab-intro">
+          <div class="lab-kicker">DESIGN YOUR OWN AGENT</div>
+          <h2 class="lab-title">AI 游戏工坊</h2>
+          <p class="lab-lead">把前面的原理拼成一套训练方案。<br />大型互动游戏还在此制作，现在先用这个配置器决定智能体怎么学。</p>
+        </div>
+
+        <div class="workshop-layout">
+          <div class="workshop-form">
+            <label>游戏类型
+              <select id="planGame">
+                <option value="chess">下棋博弈</option>
+                <option value="catch" selected>打砖块式接球</option>
+                <option value="hide">捉迷藏对抗</option>
+              </select>
+            </label>
+            <label>胜利奖励 <input type="number" id="planWin" value="10" /></label>
+            <label>失败惩罚 <input type="number" id="planLose" value="-5" /></label>
+            <label>探索率 ε <input type="range" id="planEps" min="0" max="100" value="30" /></label>
+            <label>训练预算（百万帧） <input type="number" id="planBudget" value="20" min="1" max="1000" /></label>
+            <button class="lab-btn lab-btn-primary" id="planBuild">生成训练方案</button>
+          </div>
+          <div class="workshop-output">
+            <div class="widget-head"><span>TRAINING PLAN</span><span id="planName">接球智能体</span></div>
+            <pre id="planOutput">选择参数后点击「生成训练方案」。</pre>
+            <a class="lab-btn lab-btn-ghost" href="ai-game.html">进入现有迷宫智能体项目 →</a>
+          </div>
+        </div>
+        <p class="lab-source">第二板块目前是可扩展的工坊原型，后续可以按你的设计继续加入真正的游戏关卡。</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="ai-game-lab.js"></script>
+</body>
+</html>
