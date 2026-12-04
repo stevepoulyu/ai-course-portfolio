@@ -13,6 +13,9 @@
   const SIZE = 15;
   const EMPTY = 0, BLACK = 1, WHITE = 2; // 用户黑，AI 白
   const pack = (o) => JSON.stringify(o || {});
+  // 云端大模型配额保护：避免终端用户高频触发把应用创建者的额度一次耗光
+  const LLM_MIN_GAP_MS = 700;         // 两次调用最小间隔
+  const MAX_LLM_CALLS_PER_GAME = 120; // 单局调用上限，超出后自动降级本地策略
 
   const cloud = window.WorkBuddyCloud.createWorkBuddyCloud({
     endpoint: publicConfig.endpoint,
@@ -31,7 +34,12 @@
     over: false,
     busy: false,
     lastReason: '',
-    style: { tags: [], style: '', counter: '' }
+    style: { tags: [], style: '', counter: '' },
+    llmCalls: 0,          // 本次会话（打开页面后）大模型调用次数
+    gameLlmCalls: 0,      // 本局调用次数
+    lastCallAt: 0,        // 上次调用时间戳，用于节流
+    quotaBlocked: false,  // 额度已耗尽，后续不再请求云端
+    quotaUntil: 0         // 触发限流时的恢复时间
   };
 
   // ---------- 通用 UI ----------
@@ -251,6 +259,82 @@
     return t.slice(0, 40);
   }
 
+  // ---------- 云端大模型调用：限流 + 错误分类 + 用量可见 ----------
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // 按 SDK 的稳定错误码前缀分类，不把额度问题伪装成「网络不好」
+  function classifyLlmError(e) {
+    const code = String((e && ((e.error && e.error.code) || e.code)) || '').toLowerCase();
+    if (code.startsWith('quota_')) {
+      if (code === 'quota_rate_limited') {
+        const raw = Number(e && (e.retryAfterMs || (e.error && e.error.retryAfterMs))) || 30000;
+        const wait = Math.min(Math.max(raw, 1000), 120000);
+        state.quotaUntil = Date.now() + wait;
+        return { reason: 'rate', message: `云端触发限流，约 ${Math.ceil(wait / 1000)} 秒后自动恢复；这几步先用本地战术。` };
+      }
+      state.quotaBlocked = true;
+      return { reason: 'quota', message: '云端大模型额度已用完，后续走法改用本地战术。额度与用量请到 WorkBuddy 控制台查看。' };
+    }
+    if (code.startsWith('auth_')) {
+      return { reason: 'auth', message: '云端通道鉴权异常（属于应用配置，不是你的登录问题），已改用本地战术。' };
+    }
+    if (code.startsWith('gateway_') || code.startsWith('model_')) {
+      return { reason: 'gateway', message: '模型服务暂时不可用，这一步先用本地战术，可稍后重试。' };
+    }
+    if (code.startsWith('request_')) {
+      return { reason: 'request', message: '本次请求参数不被模型接受，已改用本地战术。' };
+    }
+    return { reason: 'offline', message: '云端暂时不可用，改用本地战术。' };
+  }
+
+  function usageBlocked() {
+    if (state.quotaBlocked) return { ok: false, reason: 'quota', message: '云端额度已用完，正在使用本地战术（见右侧说明）。' };
+    if (state.quotaUntil && Date.now() < state.quotaUntil) return { ok: false, reason: 'rate', message: '云端限流中，稍后自动恢复。' };
+    if (state.gameLlmCalls >= MAX_LLM_CALLS_PER_GAME) return { ok: false, reason: 'cap', message: '本局云端调用已达上限，改用本地战术。' };
+    return null;
+  }
+
+  function renderUsage(kind, message) {
+    if ($('usageCalls')) $('usageCalls').textContent = `${state.llmCalls} 次`;
+    const el = $('usageState');
+    if (!el) return;
+    if (message) el.textContent = message;
+    else if (state.quotaBlocked) el.textContent = '云端额度已用完，当前由本地策略接管。';
+    else el.textContent = '云端通道正常，落子由大模型实时给出。';
+    el.classList.toggle('warn', !!kind && kind !== 'ok');
+  }
+
+  // 所有大模型调用统一走这里：节流、计数、错误分类、额度保护
+  async function callLLM(systemPrompt, userPrompt, temperature) {
+    const blocked = usageBlocked();
+    if (blocked) { renderUsage(blocked.reason, blocked.message); return blocked; }
+    const gap = LLM_MIN_GAP_MS - (Date.now() - state.lastCallAt);
+    if (gap > 0) await sleep(gap);
+    state.lastCallAt = Date.now();
+    state.llmCalls += 1;
+    state.gameLlmCalls += 1;
+    renderUsage('ok', '云端模型正在生成…');
+    let text = '';
+    try {
+      for await (const chunk of cloud.llm.chat.completions.create({
+        model: state.modelId,
+        messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }],
+        stream: true,
+        response_format: { type: 'json_object' },
+        temperature: temperature == null ? 0.6 : temperature
+      })) {
+        const delta = chunk.choices[0] && chunk.choices[0].delta;
+        if (delta && delta.content) text += delta.content;
+      }
+      renderUsage('ok', '云端通道正常，落子由大模型实时给出。');
+      return { ok: true, text };
+    } catch (e) {
+      const info = classifyLlmError(e);
+      renderUsage(info.reason, info.message);
+      return { ok: false, reason: info.reason, message: info.message };
+    }
+  }
+
   // ---------- 棋盘 ----------
   const canvas = $('board');
   const ctx = canvas.getContext('2d');
@@ -340,10 +424,12 @@
 
   function newGame(showNote) {
     initBoard();
+    state.gameLlmCalls = 0; // 单局调用上限按局重置
     drawBoard();
     $('turnInfo').textContent = '轮到你落子（执黑）';
     setStatus('你的回合', false);
     $('aiReason').textContent = '等待你的第一步…';
+    renderUsage('ok');
     if (showNote !== false) setStatus('新的一局', false);
   }
 
@@ -399,37 +485,30 @@
     if (!legal.length) { endGame('draw'); return; }
 
     let parsed = null, reason = '';
-    try {
-      const systemPrompt = 'You are a Gomoku (five-in-a-row) AI. You play WHITE (W). The human plays BLACK (B). Always return ONLY a JSON object: {"row":<0-14>,"col":<0-14>,"reason":"<short Chinese tactical note>"}. Choose an empty intersection. Block the human immediate threats and build your own line. Reasons must be in Chinese, under 30 characters.';
-      const level = state.profile && state.profile.skill_level || 1;
-      const history = state.moves.map(m=>`${m.who==='a'?'你':'对手'}(${m.r},${m.c})`).join(' ');
-      const styleBlock = state.style.tags.length || state.style.counter
-        ? `\n你对这位对手的了解（等级${level}）：标签=${JSON.stringify(state.style.tags)}；风格=${state.style.style||'无'}；应对笔记=${state.style.counter||'无'}。请据此采取针对性策略。`
-        : '\n这是你第一次遇到这位对手，还没有风格画像。';
-      const userPrompt = `棋盘（B=对手黑棋，W=你白棋，. =空）：\n${boardText()}\n落子顺序：${history}\n${styleBlock}\n轮到你落白子。返回 JSON。`;
+    const systemPrompt = 'You are a Gomoku (five-in-a-row) AI. You play WHITE (W). The human plays BLACK (B). Always return ONLY a JSON object: {"row":<0-14>,"col":<0-14>,"reason":"<short Chinese tactical note>"}. Choose an empty intersection. Block the human immediate threats and build your own line. Reasons must be in Chinese, under 30 characters.';
+    const level = state.profile && state.profile.skill_level || 1;
+    const history = state.moves.map(m=>`${m.who==='a'?'你':'对手'}(${m.r},${m.c})`).join(' ');
+    const styleBlock = state.style.tags.length || state.style.counter
+      ? `\n你对这位对手的了解（等级${level}）：标签=${JSON.stringify(state.style.tags)}；风格=${state.style.style||'无'}；应对笔记=${state.style.counter||'无'}。请据此采取针对性策略。`
+      : '\n这是你第一次遇到这位对手，还没有风格画像。';
+    const userPrompt = `棋盘（B=对手黑棋，W=你白棋，. =空）：\n${boardText()}\n落子顺序：${history}\n${styleBlock}\n轮到你落白子。返回 JSON。`;
 
-      let text = '';
-      for await (const chunk of cloud.llm.chat.completions.create({
-        model: state.modelId,
-        messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }],
-        stream: true,
-        response_format: { type: 'json_object' },
-        temperature: 0.6
-      })) {
-        const delta = chunk.choices[0] && chunk.choices[0].delta;
-        if (delta && delta.content) text += delta.content;
-      }
-      const match = text.match(/\{[\s\S]*?\}/);
-      if (match) {
-        const obj = JSON.parse(match[0]);
-        const r = Number(obj.row), c = Number(obj.col);
-        if (Number.isInteger(r) && Number.isInteger(c) && r>=0 && c>=0 && r<SIZE && c<SIZE && state.board[r][c]===EMPTY) {
-          parsed = { r, c };
-          reason = toChineseReason(obj.reason, '大模型判断：这是当前的关键点');
+    const llm = await callLLM(systemPrompt, userPrompt, 0.6);
+    if (llm.ok) {
+      try {
+        const match = llm.text.match(/\{[\s\S]*?\}/);
+        if (match) {
+          const obj = JSON.parse(match[0]);
+          const r = Number(obj.row), c = Number(obj.col);
+          if (Number.isInteger(r) && Number.isInteger(c) && r>=0 && c>=0 && r<SIZE && c<SIZE && state.board[r][c]===EMPTY) {
+            parsed = { r, c };
+            reason = toChineseReason(obj.reason, '大模型判断：这是当前的关键点');
+          }
         }
-      }
-    } catch (e) {
-      reason = '云端暂时不可用，改用本地战术';
+      } catch (e) { parsed = null; }
+      if (!parsed) reason = '模型未给出合法坐标，已由本地战术接管';
+    } else {
+      reason = llm.message;
     }
 
     // 兜底：模型没给合法坐标时，用本地候选
@@ -523,30 +602,22 @@
     if (!userMoves) return;
     setStatus('AI 正在复盘你的棋风…', true);
     let learned = null;
-    try {
-      const systemPrompt = 'You are a Gomoku coach analyzing an opponent. Return ONLY JSON: {"tags":["短标签",...],"style":"<30字内的棋风总结>","counter":"<40字内的针对性应对>"}. All text in Chinese. Be specific to the given moves.';
-      const userPrompt = `这位玩家（执黑）的落子顺序：${userMoves}\n本局结果：${result==='win'?'玩家胜':result==='loss'?'玩家负':'平局'}。\n此前对他的画像：${JSON.stringify(state.style)}。\n请更新画像，给出 2-4 个标签、风格总结和针对他的应对建议。`;
-      let text = '';
-      for await (const chunk of cloud.llm.chat.completions.create({
-        model: state.modelId,
-        messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }],
-        stream: true,
-        response_format: { type: 'json_object' },
-        temperature: 0.7
-      })) {
-        const delta = chunk.choices[0] && chunk.choices[0].delta;
-        if (delta && delta.content) text += delta.content;
-      }
-      const match = text.match(/\{[\s\S]*?\}/);
-      if (match) {
-        const obj = JSON.parse(match[0]);
-        learned = {
-          tags: Array.isArray(obj.tags) ? obj.tags.slice(0,5).map(String) : state.style.tags,
-          style: typeof obj.style === 'string' ? obj.style.slice(0,80) : state.style.style,
-          counter: typeof obj.counter === 'string' ? obj.counter.slice(0,120) : state.style.counter
-        };
-      }
-    } catch (e) { /* 复盘失败保留旧画像 */ }
+    const systemPrompt = 'You are a Gomoku coach analyzing an opponent. Return ONLY JSON: {"tags":["短标签",...],"style":"<30字内的棋风总结>","counter":"<40字内的针对性应对>"}. All text in Chinese. Be specific to the given moves.';
+    const userPrompt = `这位玩家（执黑）的落子顺序：${userMoves}\n本局结果：${result==='win'?'玩家胜':result==='loss'?'玩家负':'平局'}。\n此前对他的画像：${JSON.stringify(state.style)}。\n请更新画像，给出 2-4 个标签、风格总结和针对他的应对建议。`;
+    const llm = await callLLM(systemPrompt, userPrompt, 0.7);
+    if (llm.ok) {
+      try {
+        const match = llm.text.match(/\{[\s\S]*?\}/);
+        if (match) {
+          const obj = JSON.parse(match[0]);
+          learned = {
+            tags: Array.isArray(obj.tags) ? obj.tags.slice(0,5).map(String) : state.style.tags,
+            style: typeof obj.style === 'string' ? obj.style.slice(0,80) : state.style.style,
+            counter: typeof obj.counter === 'string' ? obj.counter.slice(0,120) : state.style.counter
+          };
+        }
+      } catch (e) { learned = null; }
+    }
 
     if (learned) {
       state.style = learned;
@@ -564,7 +635,7 @@
       }
       renderProfile();
     }
-    setStatus('复盘完成 · 画像已更新', false);
+    setStatus(learned ? '复盘完成 · 画像已更新' : '复盘未取到云端结果 · 保留上一次画像', false);
   }
 
   async function openHistory() {

@@ -48,6 +48,7 @@
         <span>已登录：<b id="gateName">玩家</b></span>
         <button class="btn" id="enterBtn" type="button">进入棋局 →</button>
       </div>
+      <p class="gate-usage">使用说明：对弈需要登录；云端大模型有平台额度与限流，具体额度与用量请到 WorkBuddy 控制台查看。</p>
     </div>
   </section>
 
@@ -127,6 +128,18 @@
           <h2>本局 AI 在想什么</h2>
           <p class="note" id="aiReason">等待你的第一步…</p>
           <div class="model-line">模型：<select id="modelSelect" aria-label="选择大模型"></select></div>
+        </section>
+
+        <section class="card usage-card">
+          <h2>使用与额度说明 <span class="tiny">先看这里</span></h2>
+          <div class="usage-row"><span>本次会话大模型调用</span><b id="usageCalls">0 次</b></div>
+          <p class="note usage-state" id="usageState">云端通道正常，落子由大模型实时给出。</p>
+          <ul class="usage-list">
+            <li>需要登录，才能在云端为你保存独立的训练席位。</li>
+            <li>AI 每下一步、每局结束复盘，各会调用一次云端大模型；下得越多，消耗越多。</li>
+            <li>云端模型走本应用的免密钥通道，额度由应用创建者承担，并受平台限流约束。具体额度与用量请到 WorkBuddy 控制台查看。</li>
+            <li>额度用尽或限流时，AI 自动切换本地战术，棋局不会中断，但棋风画像会暂停更新。</li>
+          </ul>
         </section>
       </aside>
     </div>
