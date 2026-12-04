@@ -49,6 +49,17 @@
   }
   function showLoginError(msg) { $('loginError').textContent = msg || ''; }
 
+  // 静态副本（如 GitHub Pages）无法使用云端通道，给出进入完整版的自救入口
+  function guardHost() {
+    const host = location.hostname;
+    if (host === 'gomoku-ai-learning.app.workbuddy.host' || host === 'localhost' || host === '127.0.0.1') return;
+    const box = document.createElement('div');
+    box.className = 'host-warning';
+    box.innerHTML = '你打开的是静态副本，云端大模型与训练席位在这里不可用。<a href="https://gomoku-ai-learning.app.workbuddy.host/gomoku-2.html?sharecode=A7ZVVVAWBM" target="_blank" rel="noopener noreferrer">进入完整版 →</a>';
+    const card = document.querySelector('.gate-card');
+    if (card) card.insertBefore(box, card.querySelector('.gate-badge'));
+  }
+
   // ---------- 回调分发（必须在路由守卫之前） ----------
   async function restoreAuth() {
     try {
@@ -672,5 +683,6 @@
   $('modelSelect').addEventListener('change', (e) => { state.modelId = e.target.value; });
 
   // 启动：先处理回调再判断会话
+  guardHost();
   restoreAuth();
 })();

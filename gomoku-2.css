@@ -121,6 +121,8 @@ label { display: grid; gap: 6px; color: #9fb3d9; font-size: 12px; text-align: le
 .usage-list { margin: 10px 0 0; padding-left: 18px; color: #9fb3d9; font-size: 11px; line-height: 1.85; }
 .usage-list li { margin-bottom: 4px; }
 .gate-usage { margin: 16px 0 0; padding-top: 12px; border-top: 2px dashed #2a3a6b; color: #6d81ad; font-size: 10px; text-align: center; line-height: 1.7; }
+.host-warning { margin: 14px 0 0; padding: 10px 12px; border: 2px solid #ffd85a; border-radius: 6px; background: rgba(255,216,90,.1); color: #ffd85a; font-size: 11px; line-height: 1.7; }
+.host-warning a { color: #5ce8ff; font-weight: bold; }
 
 /* 对局记录抽屉 */
 .drawer-mask { position: fixed; inset: 0; z-index: 40; background: rgba(4,6,20,.65); }
