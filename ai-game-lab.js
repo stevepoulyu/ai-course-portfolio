@@ -423,7 +423,243 @@
   evalCalc.addEventListener('click', calcEval);
   calcEval();
 
-  // ===== 第二板块：训练方案配置器 =====
+  // ===== 板块二：我的游戏 · GTA 6 NPC 态度引擎 =====
+  const gtaDialogues = {
+    vendor: {
+      hostile: ['你再来我就叫人了！', '我记着你呢，别靠近。'],
+      wary: ['想买什么？别乱碰。', '你到底要干嘛？'],
+      neutral: ['看看今天的新货？', '嘿，要点什么？'],
+      friendly: ['老朋友！给你留了好东西。', '今天给你算便宜点！']
+    },
+    rider: {
+      hostile: ['再敢靠近试试！', '我这人记仇，别来烦我。'],
+      wary: ['别挡路，我要走了。', '你找我有事？'],
+      neutral: ['哟，哥们。', '有话快说。'],
+      friendly: ['你还算讲道理，兜一圈？', '下次带你飙一段。']
+    },
+    cop: {
+      hostile: ['站住！别再往前走。', '我已经记下你了。'],
+      wary: ['这里最近不太平，注意点。', '有什么事？'],
+      neutral: ['巡逻中，没事别逗留。', '晚上好好开车。'],
+      friendly: ['不错，继续保持。', '需要帮忙就喊我。']
+    }
+  };
+  const gtaSpecial = {
+    steal: { vendor: '抢劫啦！有人抢东西！', rider: '我的车！你给我站住！', cop: '停下！把东西放下，手放视线内！' },
+    taunt: { vendor: '你嘴放干净点！', rider: '想打架是不是？', cop: '别找麻烦，先生。' }
+  };
+  const gtaActions = [
+    { id: 'wave', label: '打招呼', hint: '善意示意', reward: { vendor: 7, rider: 5, cop: 3 }, alert: 0 },
+    { id: 'tip', label: '给小费', hint: '花钱换好感', reward: { vendor: 12, rider: 6, cop: 2 }, alert: 0 },
+    { id: 'help', label: '帮忙', hint: '解决麻烦', reward: { vendor: 10, rider: 9, cop: 14 }, alert: -2 },
+    { id: 'taunt', label: '挑衅', hint: '语言冲突', reward: { vendor: -15, rider: -19, cop: -22 }, alert: 12 },
+    { id: 'steal', label: '抢车', hint: '严重违法', reward: { vendor: -22, rider: -28, cop: -32 }, alert: 28 },
+    { id: 'ignore', label: '无视', hint: '冷处理', reward: { vendor: -3, rider: -3, cop: -1 }, alert: 1 }
+  ];
+  const gta = {
+    npcs: [
+      { id: 'vendor', name: '街头小贩', color: '#ffd85a', attitude: 8, history: [8] },
+      { id: 'rider', name: '摩托骑手', color: '#ff8ee4', attitude: -4, history: [-4] },
+      { id: 'cop', name: '巡逻警察', color: '#5ce8ff', attitude: 0, history: [0] }
+    ],
+    selected: 'vendor', interactions: 0, totalReward: 0, alert: 0,
+    usedActions: new Set(), tiersVisited: new Set(), memory: [],
+    branch: '等待你的第一个行为', dialogue: '“今天想看点什么？”'
+  };
+
+  function gtaTier(value) {
+    if (value <= -40) return { key: 'hostile', label: '敌对', color: '#ff4fd8' };
+    if (value < 0) return { key: 'wary', label: '警惕', color: '#ff9b6b' };
+    if (value < 40) return { key: 'neutral', label: '中立', color: '#5ce8ff' };
+    return { key: 'friendly', label: '友好', color: '#7dffa8' };
+  }
+
+  function gtaDrawScene() {
+    const canvas = document.getElementById('gtaCanvas');
+    if (!canvas) return;
+    const c = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    [['#241a4d', 0, 40], ['#42235e', 40, 72], ['#a94279', 72, 104], ['#ff9b6b', 104, 132]]
+      .forEach(([color, y0, y1]) => { c.fillStyle = color; c.fillRect(0, y0, W, y1 - y0); });
+    c.fillStyle = '#ffe7a3';
+    c.beginPath(); c.arc(370, 86, 30, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#dc6673';
+    for (let y = 90; y < 116; y += 6) c.fillRect(340, y, 60, 2);
+    for (let i = 0; i < 14; i++) {
+      const bx = i * 36, bh = 20 + ((i * 17) % 30);
+      c.fillStyle = '#3b2352'; c.fillRect(bx, 132 - bh, 30, bh);
+      c.fillStyle = i % 2 ? '#ffd85a' : '#7de7ff';
+      for (let wy = 132 - bh + 6; wy < 128; wy += 9) c.fillRect(bx + 6, wy, 4, 3);
+    }
+    c.fillStyle = '#10162f'; c.fillRect(0, 132, W, H - 132);
+    c.fillStyle = '#2a3568'; c.fillRect(0, 132, W, 3);
+    c.fillStyle = '#1a2448';
+    for (let y = 142; y < H; y += 12) c.fillRect(0, y, W, 1);
+    function palm(px, py) {
+      c.fillStyle = '#6b3b52';
+      for (let i = 0; i < 52; i += 4) c.fillRect(px + i / 5, py - i, 4, 4);
+      c.fillStyle = '#2a7a6e';
+      const tx = px + 10, ty = py - 52;
+      [[-20,-6],[-14,-14],[-6,-20],[6,-20],[14,-14],[20,-6]].forEach(([dx, dy]) => c.fillRect(tx + dx / 2, ty + dy / 2, 8, 4));
+    }
+    palm(26, 214); palm(452, 220);
+    c.fillStyle = '#d94f8c'; c.fillRect(186, 196, 128, 26);
+    c.fillStyle = '#7de7ff'; c.fillRect(204, 180, 92, 18);
+    c.fillStyle = '#1d2a58'; c.fillRect(210, 184, 80, 12);
+    c.fillStyle = '#080e24'; c.fillRect(196, 218, 20, 10); c.fillRect(282, 218, 20, 10);
+    function person(x, y, color, accent) {
+      c.fillStyle = accent; c.fillRect(x + 6, y - 38, 20, 16);
+      c.fillStyle = color; c.fillRect(x + 2, y - 22, 28, 24);
+      c.fillStyle = '#0a1029'; c.fillRect(x + 8, y - 33, 3, 3); c.fillRect(x + 21, y - 33, 3, 3);
+      c.fillStyle = '#10162f'; c.fillRect(x + 5, y + 2, 8, 14); c.fillRect(x + 19, y + 2, 8, 14);
+    }
+    person(100, 196, '#5ce8ff', '#ffd85a');
+    const npc = gta.npcs.find((n) => n.id === gta.selected);
+    const tier = gtaTier(npc.attitude);
+    person(344, 196, npc.color, tier.color);
+    c.fillStyle = '#0a1029'; c.fillRect(322, 142, 72, 10);
+    c.fillStyle = '#34478b'; c.fillRect(324, 144, 68, 6);
+    const half = Math.round(34 * Math.abs(npc.attitude) / 100);
+    c.fillStyle = tier.color;
+    if (npc.attitude >= 0) c.fillRect(358, 144, half, 6); else c.fillRect(358 - half, 144, half, 6);
+    c.fillStyle = '#eaf6ff'; c.fillRect(357, 143, 2, 8);
+    const text = gta.dialogue.replace(/[“”]/g, '');
+    c.font = '12px "Zpix Local", monospace';
+    const lines = [];
+    for (let i = 0; i < text.length; i += 14) lines.push(text.slice(i, i + 14));
+    const bw = 200, bh = 16 + lines.length * 16, bx = 246, by = 126 - bh;
+    c.fillStyle = '#0d1638'; c.fillRect(bx, by, bw, bh);
+    c.strokeStyle = '#ffd85a'; c.lineWidth = 2; c.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
+    c.fillStyle = '#fff';
+    lines.forEach((line, i) => c.fillText(line, bx + 8, by + 16 + i * 16));
+    c.fillStyle = '#5ce8ff'; c.fillText('YOU', 86, 226);
+    c.fillStyle = tier.color; c.fillText(tier.label, 364, 226);
+  }
+
+  function gtaDrawSpark() {
+    const canvas = document.getElementById('gtaSpark');
+    if (!canvas) return;
+    const c = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    c.fillStyle = '#080e24'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = '#263568'; c.beginPath(); c.moveTo(0, H / 2); c.lineTo(W, H / 2); c.stroke();
+    const npc = gta.npcs.find((n) => n.id === gta.selected);
+    const slice = npc.history.slice(-40);
+    if (slice.length < 2) return;
+    const step = W / (slice.length - 1);
+    c.strokeStyle = gtaTier(npc.attitude).color; c.lineWidth = 2; c.beginPath();
+    slice.forEach((value, i) => {
+      const x = i * step, y = H / 2 - (value / 100) * (H / 2 - 4);
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    });
+    c.stroke();
+  }
+
+  function gtaRenderNpcs() {
+    const host = document.getElementById('gtaNpcList');
+    host.innerHTML = gta.npcs.map((n) => {
+      const tier = gtaTier(n.attitude);
+      const half = Math.abs(n.attitude) / 2;
+      const left = n.attitude >= 0 ? 50 : 50 - half;
+      return `<button type="button" class="gta-npc ${n.id === gta.selected ? 'active' : ''}" data-npc="${n.id}" aria-pressed="${n.id === gta.selected}">
+        <span class="gta-npc-name">${n.name} · ${tier.label}</span>
+        <span class="gta-npc-track"><span class="gta-npc-fill" style="margin-left:${left}%;width:${Math.max(2, half)}%;background:${tier.color}"></span></span>
+        <span class="gta-npc-value">态度 ${n.attitude > 0 ? '+' : ''}${n.attitude}</span>
+      </button>`;
+    }).join('');
+    host.querySelectorAll('.gta-npc').forEach((btn) => btn.addEventListener('click', () => {
+      gta.selected = btn.dataset.npc;
+      const npc = gta.npcs.find((n) => n.id === gta.selected);
+      gta.dialogue = `“${gtaDialogues[npc.id][gtaTier(npc.attitude).key][0]}”`;
+      document.getElementById('gtaSceneState').textContent = `${npc.name} · ${gtaTier(npc.attitude).label}`;
+      gtaUpdate();
+    }));
+  }
+
+  function gtaUpdate() {
+    const npc = gta.npcs.find((n) => n.id === gta.selected);
+    document.getElementById('gtaDialogue').textContent = gta.dialogue;
+    document.getElementById('gtaInteractions').textContent = String(gta.interactions);
+    document.getElementById('gtaAttitude').textContent = `${npc.attitude > 0 ? '+' : ''}${npc.attitude}`;
+    document.getElementById('gtaTotalReward').textContent = `${gta.totalReward > 0 ? '+' : ''}${gta.totalReward}`;
+    document.getElementById('gtaAlert').textContent = `${gta.alert}%`;
+    document.getElementById('gtaBranch').textContent = gta.branch;
+    document.getElementById('gtaMulti').textContent = `三人独立记分，旁观行为也会影响态度。当前城市警戒 ${gta.alert}%。`;
+    const memHost = document.getElementById('gtaMemory');
+    document.getElementById('gtaMemoryCount').textContent = `${gta.memory.length} 条记忆`;
+    memHost.innerHTML = gta.memory.length
+      ? gta.memory.map((m) => `<li class="${m.delta > 0 ? 'positive' : 'negative'}"><b>${m.npc}</b> · ${m.action} ${m.delta > 0 ? '+' : ''}${m.delta} → ${m.tier}：“${m.line}”${m.ripples ? ' · 旁听：' + m.ripples : ''}</li>`).join('')
+      : '<li class="gta-empty">还没有互动记录。选一个行为试试。</li>';
+    const values = gta.npcs.map((n) => n.attitude);
+    const depth = Math.min(gta.memory.length, 10) / 10 * 30;
+    const spread = (Math.max(...values) - Math.min(...values)) / 200 * 25;
+    const variety = gta.usedActions.size / gtaActions.length * 25;
+    const tiers = gta.tiersVisited.size / 4 * 20;
+    const score = Math.round(depth + spread + variety + tiers);
+    document.getElementById('gtaScore').textContent = String(score);
+    document.getElementById('gtaScoreBar').style.width = `${score}%`;
+    document.getElementById('gtaScoreDetail').textContent = `记忆 ${Math.min(gta.memory.length, 10)}/10 · 分化 ${Math.round(spread)}/25 · 行为 ${gta.usedActions.size}/6 · 分层 ${gta.tiersVisited.size}/4`;
+    gtaRenderNpcs();
+    gtaDrawScene();
+    gtaDrawSpark();
+  }
+
+  function gtaInteract(id) {
+    const action = gtaActions.find((a) => a.id === id);
+    const npc = gta.npcs.find((n) => n.id === gta.selected);
+    let delta = action.reward[npc.id];
+    if (delta > 0 && npc.attitude <= -40) delta = Math.round(delta * 0.5);
+    if (delta < 0 && npc.attitude >= 40) delta = Math.round(delta * 0.5);
+    npc.attitude = Math.max(-100, Math.min(100, npc.attitude + delta));
+    npc.history.push(npc.attitude);
+    const ripples = [];
+    gta.npcs.forEach((other) => {
+      if (other.id === npc.id) return;
+      let drift = 0;
+      if (action.id === 'steal' || action.id === 'taunt') drift = other.id === 'cop' ? -5 : -3;
+      else if (['tip', 'help', 'wave'].includes(action.id)) drift = 1;
+      if (drift) {
+        other.attitude = Math.max(-100, Math.min(100, other.attitude + drift));
+        ripples.push(`${other.name} ${drift > 0 ? '+' : ''}${drift}`);
+      }
+      other.history.push(other.attitude);
+    });
+    gta.alert = Math.max(0, Math.min(100, gta.alert + action.alert + (['steal', 'taunt'].includes(action.id) ? 4 : 0)));
+    const tier = gtaTier(npc.attitude);
+    const pool = gtaDialogues[npc.id][tier.key];
+    const line = (gtaSpecial[action.id] && gtaSpecial[action.id][npc.id]) || pool[Math.floor(Math.random() * pool.length)];
+    gta.dialogue = `“${line}”`;
+    gta.branch = `${action.label} → ${tier.label} → ${line.slice(0, 8)}…`;
+    gta.interactions += 1;
+    gta.totalReward += delta;
+    gta.usedActions.add(action.id);
+    gta.tiersVisited.add(tier.key);
+    gta.memory.unshift({ npc: npc.name, action: action.label, delta, tier: tier.label, line, ripples: ripples.join('、') });
+    gta.memory = gta.memory.slice(0, 8);
+    document.getElementById('gtaSceneState').textContent = `${npc.name} · ${tier.label}`;
+    gtaUpdate();
+  }
+
+  function gtaReset() {
+    [8, -4, 0].forEach((value, i) => { gta.npcs[i].attitude = value; gta.npcs[i].history = [value]; });
+    gta.selected = 'vendor';
+    gta.interactions = 0; gta.totalReward = 0; gta.alert = 0;
+    gta.usedActions.clear(); gta.tiersVisited.clear(); gta.memory = [];
+    gta.branch = '等待你的第一个行为';
+    gta.dialogue = '“今天想看点什么？”';
+    document.getElementById('gtaSceneState').textContent = '街头场景 · 待互动';
+    gtaUpdate();
+  }
+
+  document.getElementById('gtaActions').innerHTML = gtaActions.map((a, i) =>
+    `<button type="button" class="lab-btn ${i === 4 ? 'lab-btn-primary' : ''}" data-action="${a.id}">${a.label}<small>${a.hint}</small></button>`
+  ).join('');
+  document.querySelectorAll('#gtaActions [data-action]').forEach((btn) => btn.addEventListener('click', () => gtaInteract(btn.dataset.action)));
+  document.getElementById('gtaReset').addEventListener('click', gtaReset);
+  gtaReset();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { gtaDrawScene(); gtaDrawSpark(); });
+
+  // ===== 板块三：训练方案配置器 =====
   const planConfig = {
     chess: {
       name: '下棋智能体',
