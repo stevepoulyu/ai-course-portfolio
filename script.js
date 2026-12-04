@@ -21,6 +21,48 @@ if (projectList) {
   }).join('');
 }
 
+// ===== 首页 AI 游戏板块：迷你迷宫预览 =====
+const previewGrid = document.getElementById('previewGrid');
+const previewAgent = document.getElementById('previewAgent');
+if (previewGrid && previewAgent) {
+  const map = [
+    '############',
+    '#S....#....G',
+    '.###..#.###.',
+    '............',
+    '############'
+  ];
+  const cols = map[0].length, rows = map.length;
+  previewGrid.innerHTML = map.map(row => [...row].map(ch => {
+    let cls = 'preview-cell';
+    if (ch === '#') cls += ' wall';
+    if (ch === 'G') cls += ' goal';
+    return `<span class="${cls}"></span>`;
+  }).join('')).join('');
+
+  const path = [
+    [1,1],[2,1],[3,1],[4,1],[5,1],[5,2],[5,3],
+    [6,3],[7,3],[7,2],[7,1],[8,1],[9,1],[10,1],[11,1]
+  ];
+  let step = 0, dir = 1;
+  function placeAgent(col, row) {
+    const x = (col + .5) / cols, y = (row + .5) / rows;
+    previewAgent.style.left = `calc(22px + (100% - 44px) * ${x})`;
+    previewAgent.style.top = `calc(22px + (100% - 52px) * ${y})`;
+  }
+  placeAgent(path[0][0], path[0][1]);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduceMotion) {
+    setInterval(() => {
+      if (document.hidden) return;
+      step += dir;
+      if (step >= path.length) { dir = -1; step = path.length - 2; }
+      else if (step < 0) { dir = 1; step = 1; }
+      placeAgent(path[step][0], path[step][1]);
+    }, 520);
+  }
+}
+
 // ===== 欢迎页：逐字浮现 + 部分闪烁 =====
 const title = document.getElementById('heroTitle');
 const text = "HI,I'M HECTOR";
@@ -104,7 +146,7 @@ document.getElementById('sayHi').addEventListener('click', (e) => {
 const progress = document.getElementById('scrollProgress');
 const header = document.getElementById('siteHeader');
 const navLinks = [...document.querySelectorAll('#navLinks a')];
-const pages = ['home', 'projects', 'feedback'].map(id => document.getElementById(id));
+const pages = ['home', 'projects', 'ai-game', 'feedback'].map(id => document.getElementById(id));
 function onScroll() {
   const top = scrollY, max = document.documentElement.scrollHeight - innerHeight;
   progress.style.width = (max > 0 ? (top / max) * 100 : 0) + '%';

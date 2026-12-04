@@ -141,6 +141,59 @@ h2 { font-size: clamp(30px, 4.5vw, 50px); line-height: 1.3; margin-bottom: 20px;
 .p-detail:hover { gap: 14px; border-color: var(--ink); }
 .p-detail span { font-size: 15px; }
 
+/* ===== AI 游戏大板块 ===== */
+.ai-game-section { overflow: hidden; isolation: isolate; }
+.ai-game-bg { position: absolute; inset: 0; z-index: -1; }
+.ai-game-bg img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center;
+  filter: blur(16px) saturate(.9); opacity: .5; transform: scale(1.12);
+}
+.ai-game-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(243,245,251,.82), rgba(255,255,255,.64) 48%, rgba(243,245,251,.9));
+}
+.ai-game-inner { width: 100%; max-width: 980px; text-align: center; }
+.ai-game-eyebrow {
+  display: inline-block; margin-top: 6px; padding: 4px 14px;
+  border-radius: 100px; font-family: 'Nunito', sans-serif;
+  font-size: 11px; letter-spacing: .18em; color: #9b7fa6;
+  background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.9);
+}
+.ai-game-section h2 { font-size: clamp(44px, 7vw, 84px); margin-top: 12px; margin-bottom: 10px; }
+.ai-game-section .lead { color: var(--ink); }
+.game-preview {
+  position: relative; width: min(560px, 90vw); height: 210px;
+  margin: 26px auto 20px; border-radius: 28px;
+  background: rgba(255,255,255,.38); border: 1px solid rgba(255,255,255,.85);
+  box-shadow: 0 28px 60px -34px rgba(120,100,160,.62);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+.preview-grid {
+  position: absolute; inset: 22px 22px 30px;
+  display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(5, 1fr); gap: 4px;
+}
+.preview-cell { border-radius: 6px; background: rgba(255,255,255,.62); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); }
+.preview-cell.wall { background: rgba(129,143,187,.28); }
+.preview-cell.goal { background: #ffd9e8; box-shadow: 0 0 18px rgba(255,185,213,.9); }
+.preview-agent {
+  position: absolute; width: 26px; height: 26px; display: grid; place-items: center;
+  font-size: 13px; border-radius: 50%; background: #fff; border: 2px solid #8799d5;
+  box-shadow: 0 8px 18px rgba(100,120,180,.3);
+  transform: translate(-50%, -50%); transition: left .45s ease, top .45s ease; z-index: 2;
+}
+.preview-label {
+  position: absolute; left: 0; right: 0; bottom: 9px; text-align: center;
+  font-family: 'Nunito', sans-serif; font-size: 9px; letter-spacing: .2em; color: #9aa5bf;
+}
+.ai-game-tags {
+  display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 22px;
+  font-size: 13px; color: var(--ink-light); margin-top: 2px;
+}
+.ai-game-tags span::before { content: "✦ "; color: var(--accent); }
+.ai-game-link { margin-top: 18px; font-size: 19px; }
+.ai-game-note { margin-top: 10px; font-size: 12px; color: var(--ink-light); opacity: .85; }
+
 /* ===== 留言反馈 ===== */
 .feedback-form { margin-top: 34px; max-width: 640px; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
@@ -180,6 +233,12 @@ h2 { font-size: clamp(30px, 4.5vw, 50px); line-height: 1.3; margin-bottom: 20px;
   .form-row { grid-template-columns: 1fr; gap: 0; }
   .project-item { gap: 16px; }
   .p-num { font-size: 21px; min-width: 34px; }
+  .ai-game-section h2 { font-size: clamp(34px, 10vw, 52px); }
+  .game-preview { width: 100%; height: 170px; margin: 18px auto 14px; border-radius: 20px; }
+  .preview-grid { inset: 16px 16px 28px; gap: 3px; }
+  .preview-label { bottom: 7px; font-size: 8px; }
+  .ai-game-tags { font-size: 11px; gap: 8px 14px; }
+  .ai-game-note { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
