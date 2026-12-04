@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="迷宫训练 2.0：DIY 迷宫大小与障碍，让 AI 用 Q-learning 自主训练，对比独立训练与多智能体交互的收敛速度。" />
+  <title>迷宫训练 2.0 · HECTOR</title>
+  <link rel="stylesheet" href="maze-trainer.css" />
+</head>
+<body>
+  <div class="mt-bg" aria-hidden="true"><img src="assets/ai-game-pixel/pixel-city.webp" alt="" /></div>
+  <div class="mt-scanlines" aria-hidden="true"></div>
+
+  <header class="mt-header">
+    <nav class="mt-nav">
+      <a class="mt-back" href="ai-game-lab.html#my-games">← 我的游戏</a>
+      <a class="mt-brand" href="ai-game-lab.html">HECTOR<span>.</span></a>
+      <a class="mt-nav-ghost" href="ai-game.html">旧版迷宫 →</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===== 标题 ===== -->
+    <section class="mt-hero">
+      <div class="mt-shell">
+        <div class="mt-kicker">LEVEL UP · FROM DEMO TO TRAINING GROUND</div>
+        <h1 class="mt-title">迷宫训练 <span>2.0</span></h1>
+        <p class="mt-lead">
+          上一版是你操控 AI 走迷宫。这一版反过来：<b>你来设计迷宫，AI 自己训练。</b><br />
+          画好障碍、放好起点终点，再勾选训练模式，看两种学习方式谁先学会。
+        </p>
+        <div class="mt-hero-chips">
+          <span>01 画迷宫</span><span>02 选模式</span><span>03 看速度</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STEP 1 迷宫编辑器 ===== -->
+    <section class="mt-stage" id="editor">
+      <div class="mt-shell">
+        <div class="mt-hud"><span>STEP 01</span><span class="mt-hud-title">MAZE EDITOR</span><span>DIY · 你的迷宫你做主</span></div>
+        <div class="editor-layout">
+          <div class="editor-controls">
+            <div class="ctrl-group">
+              <div class="ctrl-label">迷宫尺寸 <b id="sizeText">9 × 11</b></div>
+              <label>行数 <input type="range" id="rowsRange" min="5" max="15" value="9" /><span id="rowsVal">9</span></label>
+              <label>列数 <input type="range" id="colsRange" min="7" max="19" value="11" /><span id="colsVal">11</span></label>
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-label">画笔工具</div>
+              <div class="tool-grid" role="group" aria-label="迷宫画笔">
+                <button class="tool active" data-tool="wall" type="button">▧ 障碍</button>
+                <button class="tool" data-tool="start" type="button">S 起点</button>
+                <button class="tool" data-tool="goal" type="button">G 终点</button>
+                <button class="tool" data-tool="erase" type="button">⌫ 擦除</button>
+              </div>
+              <p class="ctrl-tip">选好工具后，在右侧迷宫上点击或拖动即可绘制。</p>
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-label">快捷操作</div>
+              <div class="ctrl-buttons">
+                <button class="mt-btn" id="randomBtn" type="button">⚄ 随机迷宫</button>
+                <button class="mt-btn" id="clearBtn" type="button">清空障碍</button>
+                <button class="mt-btn mt-btn-ghost" id="defaultBtn" type="button">恢复默认</button>
+              </div>
+            </div>
+            <div class="route-check" id="routeCheck">● 起点与终点连通，可以开始训练</div>
+          </div>
+
+          <div class="editor-canvas-wrap">
+            <div class="canvas-head"><span>CLICK / DRAG TO DRAW</span><span id="editorStat">墙 0 · 可走 0</span></div>
+            <canvas id="editCanvas" aria-label="迷宫编辑画布"></canvas>
+            <div class="legend">
+              <span><i class="lg lg-wall"></i>障碍</span>
+              <span><i class="lg lg-start"></i>起点 S</span>
+              <span><i class="lg lg-goal"></i>终点 G</span>
+              <span><i class="lg lg-floor"></i>可走格</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STEP 2 训练场 ===== -->
+    <section class="mt-stage" id="training">
+      <div class="mt-shell">
+        <div class="mt-hud"><span>STEP 02</span><span class="mt-hud-title">TRAINING ARENA</span><span>Q-LEARNING · 自主试错</span></div>
+        <div class="train-config">
+          <div class="mode-checks">
+            <label class="mode-check">
+              <input type="checkbox" id="soloCheck" checked />
+              <span><b>独立训练</b><small>1 个智能体，自己探索、自己记</small></span>
+            </label>
+            <label class="mode-check multi">
+              <input type="checkbox" id="multiCheck" checked />
+              <span><b>多智能体交互</b><small>3 个智能体并行探索，经验共享</small></span>
+            </label>
+          </div>
+          <div class="param-row">
+            <label>训练预算 <b id="budgetVal">80</b> 轮 <input type="range" id="budgetRange" min="20" max="200" step="20" value="80" /></label>
+            <label>训练速度 <b id="speedVal">5</b> 档 <input type="range" id="speedRange" min="1" max="10" value="5" /></label>
+            <label>初始探索 ε <b id="epsVal">100</b>% <input type="range" id="epsRange" min="20" max="100" step="10" value="100" /></label>
+          </div>
+          <div class="train-actions">
+            <button class="mt-btn mt-btn-primary" id="trainBtn" type="button">▶ 开始训练</button>
+            <button class="mt-btn" id="pauseBtn" type="button" disabled>⏸ 暂停</button>
+            <button class="mt-btn mt-btn-ghost" id="resetTrainBtn" type="button">↺ 重置学习</button>
+            <span class="train-status" id="trainStatus">待命 · 先设计迷宫，再点开始</span>
+          </div>
+        </div>
+
+        <div class="arena">
+          <article class="arena-cell solo" id="soloCell">
+            <div class="arena-head"><span class="dot"></span><b>独立训练</b><span class="arena-tag">1 AGENT</span></div>
+            <canvas id="soloCanvas" aria-label="独立训练迷宫"></canvas>
+            <div class="metric-grid">
+              <div class="metric"><span>轮次</span><b id="soloEp">0</b></div>
+              <div class="metric"><span>平均步数</span><b id="soloSteps">—</b></div>
+              <div class="metric"><span>成功率</span><b id="soloRate">0%</b></div>
+              <div class="metric"><span>覆盖率</span><b id="soloCover">0%</b></div>
+            </div>
+            <div class="learn-bar"><i id="soloLearnBar"></i></div>
+            <p class="arena-note" id="soloNote">等待训练…</p>
+          </article>
+
+          <article class="arena-cell multi" id="multiCell">
+            <div class="arena-head"><span class="dot"></span><b>多智能体交互</b><span class="arena-tag">3 AGENTS · SHARED Q</span></div>
+            <canvas id="multiCanvas" aria-label="多智能体训练迷宫"></canvas>
+            <div class="metric-grid">
+              <div class="metric"><span>轮次</span><b id="multiEp">0</b></div>
+              <div class="metric"><span>平均步数</span><b id="multiSteps">—</b></div>
+              <div class="metric"><span>成功率</span><b id="multiRate">0%</b></div>
+              <div class="metric"><span>覆盖率</span><b id="multiCover">0%</b></div>
+            </div>
+            <div class="learn-bar"><i id="multiLearnBar"></i></div>
+            <p class="arena-note" id="multiNote">等待训练…</p>
+          </article>
+        </div>
+        <p class="mt-foot-note">每个模式用相同的训练预算。多智能体模式每轮投入 3 个探索者，把经验汇入同一张 Q 表 —— 用并行计算换收敛速度。</p>
+      </div>
+    </section>
+
+    <!-- ===== STEP 3 速度对比 ===== -->
+    <section class="mt-stage" id="compare">
+      <div class="mt-shell">
+        <div class="mt-hud"><span>STEP 03</span><span class="mt-hud-title">SPEED COMPARE</span><span>收敛曲线 · 谁先学会</span></div>
+        <div class="chart-wrap">
+          <div class="chart-head">
+            <span>每轮步数（越低越快学会）</span>
+            <span class="chart-legend"><i class="cl solo"></i>独立训练 <i class="cl multi"></i>多智能体</span>
+          </div>
+          <canvas id="curveCanvas" aria-label="两种模式收敛曲线对比"></canvas>
+        </div>
+        <div class="verdict" id="verdict">
+          <div class="verdict-empty">开始训练后，这里会给出两种模式的速度对比结论。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STEP 4 四步骤拆解 ===== -->
+    <section class="mt-stage" id="steps">
+      <div class="mt-shell">
+        <div class="mt-hud"><span>STEP 04</span><span class="mt-hud-title">FOUR STEPS</span><span>把这次训练拆回课件</span></div>
+        <div class="step-cards">
+          <div class="step-card"><b>01 下棋</b><p>迷宫里的每个路口就是一步棋：状态是当前格子，动作是四个方向。</p></div>
+          <div class="step-card"><b>02 强化学习</b><p>走到终点 +100、撞墙 −6、每走一步 −1。AI 靠 Q-learning 从奖励里自己学会路线。</p></div>
+          <div class="step-card"><b>03 多智能体</b><p>三个探索者把各自撞见的经验写进同一张 Q 表，比单打独斗更快摸清迷宫。</p></div>
+          <div class="step-card"><b>04 智能体评估</b><p>用「多少轮学会」和「每轮步数」衡量效率；别忘了多智能体每轮用了 3 倍计算。</p></div>
+        </div>
+        <p class="lab-source">机制整理自课程第 32 / 33 节 · 本页 Q-learning 为浏览器本地演示，数值为教学模拟。</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="maze-trainer.js"></script>
+</body>
+</html>
