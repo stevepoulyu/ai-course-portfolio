@@ -203,15 +203,15 @@
         <div class="lab-intro">
           <div class="lab-kicker">LEARN AI FROM THE GAMES I PLAY</div>
           <h2 class="lab-title">我的游戏</h2>
-          <p class="lab-lead">从玩过的游戏里，把刚才四个步骤重新找出来。<br />第一站 GTA 6：路人不只是播台词，他们会根据你的行为积累态度。</p>
+          <p class="lab-lead">从玩过的游戏里，把刚才四个步骤重新找出来。<br />点击封面进入独立的游戏体验页，第一站 GTA 6。</p>
         </div>
 
         <div class="game-picker" role="group" aria-label="选择游戏">
-          <button class="game-card active" type="button" data-game="gta6" aria-pressed="true">
+          <a class="game-card active" href="gta6-story.html" data-game="gta6">
             <span class="game-cover"><img src="assets/ai-game-pixel/gta6-cover.webp" alt="GTA 6 像素风格封面" /></span>
             <span class="game-card-name">GTA 6</span>
-            <span class="game-card-sub">02 强化学习 · 03 多智能体 · 04 智能体评估</span>
-          </button>
+            <span class="game-card-sub">点击进入街头态度实验 · 02 强化学习 · 03 多智能体</span>
+          </a>
           <div class="game-card game-card-locked" aria-disabled="true">
             <span class="game-cover locked-cover">?</span>
             <span class="game-card-name">下一款游戏</span>
@@ -219,69 +219,7 @@
           </div>
         </div>
 
-        <div class="gta-experience" id="gtaExperience">
-          <div class="gta-main">
-            <div class="panel-widget">
-              <div class="widget-head"><span>VICE CITY · NPC ATTITUDE ENGINE</span><span id="gtaSceneState">街头场景 · 待互动</span></div>
-              <canvas id="gtaCanvas" width="480" height="270" aria-label="GTA 6 像素街头互动场景"></canvas>
-              <div class="gta-dialogue" id="gtaDialogue">“今天想看点什么？”</div>
-            </div>
-
-            <div class="gta-subtitle">选择互动对象 <span>三人各自记着你的行为</span></div>
-            <div class="gta-npc-list" id="gtaNpcList"></div>
-
-            <div class="gta-subtitle">你做出什么行为 <span>行为 → 态度 → 回应</span></div>
-            <div class="gta-actions" id="gtaActions"></div>
-
-            <div class="gta-stat-row">
-              <div class="stat-box"><span>互动次数</span><b id="gtaInteractions">0</b></div>
-              <div class="stat-box"><span>当前态度</span><b id="gtaAttitude">0</b></div>
-              <div class="stat-box"><span>累计奖励</span><b id="gtaTotalReward">0</b></div>
-              <div class="stat-box"><span>城市警戒</span><b id="gtaAlert">0%</b></div>
-            </div>
-            <button class="lab-btn lab-btn-ghost gta-reset" id="gtaReset">重置这段街头记忆</button>
-          </div>
-
-          <aside class="gta-side">
-            <div class="panel-widget">
-              <div class="widget-head"><span>FOUR STEPS · 四步骤映射</span><span>同一场对话的四种看法</span></div>
-              <div class="gta-step-grid">
-                <div class="gta-step">
-                  <div class="gta-step-no">01 / 下棋博弈</div>
-                  <b>对话决策树</b>
-                  <p id="gtaBranch">等待你的第一个行为</p>
-                </div>
-                <div class="gta-step">
-                  <div class="gta-step-no">02 / 强化学习</div>
-                  <b>态度 = 累积奖励</b>
-                  <p>行为是动作，态度变化是奖励，记忆是状态。</p>
-                  <canvas id="gtaSpark" width="220" height="52" aria-label="态度变化曲线"></canvas>
-                </div>
-                <div class="gta-step">
-                  <div class="gta-step-no">03 / 多智能体</div>
-                  <b>不止一个 NPC</b>
-                  <p id="gtaMulti">三人独立记分，旁观行为也会影响态度。</p>
-                </div>
-                <div class="gta-step">
-                  <div class="gta-step-no">04 / 智能体评估</div>
-                  <b>NPC 可信度</b>
-                  <p><span id="gtaScore">0</span> / 100 分 · 随机台词基线 20 分</p>
-                  <div class="gta-bar-track"><div class="gta-bar-fill" id="gtaScoreBar"></div></div>
-                  <div class="gta-bar-track gta-bar-baseline"><div class="gta-bar-fill"></div></div>
-                  <small id="gtaScoreDetail">记忆 0 · 分化 0 · 行为 0/6 · 分层 0/4</small>
-                </div>
-              </div>
-            </div>
-
-            <div class="panel-widget">
-              <div class="widget-head"><span>MEMORY LOG</span><span id="gtaMemoryCount">0 条记忆</span></div>
-              <ol class="gta-memory" id="gtaMemory"><li class="gta-empty">还没有互动记录。选一个行为试试。</li></ol>
-              <p class="widget-tip">每次行为都会写进 NPC 的记忆，下一次对话会参考这段历史。</p>
-            </div>
-          </aside>
-        </div>
-
-        <p class="lab-source">这是基于 GTA 系列公开玩法做的演示模型，不是官方剧情或真实游戏数据；所有台词与数值均为本地模拟。</p>
+        <p class="lab-source">这里的台词与数值均为本地演示模型，不是官方剧情或真实游戏数据。</p>
       </div>
     </section>
 

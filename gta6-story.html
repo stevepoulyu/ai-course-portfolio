@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GTA 6 街头态度实验：NPC 会根据主角行为改变表情、动作和记忆，行为选项随上一步变化。" />
+  <title>GTA6中的NPC交互：态度的积累背后的强化学习 | HECTOR</title>
+  <link rel="stylesheet" href="gta6-story.css" />
+</head>
+<body>
+  <div class="city-bg" aria-hidden="true"></div>
+  <div class="city-shade" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="back-link" href="ai-game-lab.html#my-games">← 我的游戏</a>
+    <div class="brand">GTA6中的NPC交互：态度的积累背后的强化学习</div>
+    <div class="hud">
+      <span>互动 <b id="hudCount">0</b></span>
+      <span>警戒 <b id="hudAlert">0%</b></span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="game-column">
+      <section class="scene" aria-label="街头对话场景">
+        <div class="scene-tag">VICE CITY · 街头现场</div>
+        <div class="figures" id="figures"></div>
+        <div class="bubble" id="bubble">
+          <span class="bubble-name" id="bubbleName">街头小贩</span>
+          <p id="bubbleText">“今天想看点什么？”</p>
+        </div>
+      </section>
+
+      <section class="deck">
+        <div class="deck-head">
+          <div>
+            <h2>你接下来做什么</h2>
+            <p>选项会根据上一步行为和对方态度改变</p>
+          </div>
+          <div class="trail" id="trail">上一步：刚走到街边</div>
+        </div>
+        <div class="actions" id="actions"></div>
+        <button class="restart" id="restart" type="button">↺ 重新开始这段街头故事</button>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="panel">
+        <h3>三个人的态度</h3>
+        <div class="meters" id="meters"></div>
+        <p class="hint">点一个人物，把他设为互动对象。</p>
+      </section>
+
+      <section class="panel">
+        <h3>街头记忆</h3>
+        <ol class="memory" id="memory"><li class="empty">还没有人记得你。</li></ol>
+      </section>
+
+      <section class="panel steps">
+        <h3>四步骤拆解</h3>
+        <div class="step"><b>01 下棋</b><span id="stepChess">等待第一个选择</span></div>
+        <div class="step">
+          <b>02 强化学习</b><span id="stepRl">态度 +8 · 奖励 0</span>
+          <svg id="spark" viewBox="0 0 220 46" preserveAspectRatio="none" aria-hidden="true"><polyline id="sparkLine" points="" fill="none" stroke="#ff4f8b" stroke-width="3" stroke-linejoin="round" /></svg>
+        </div>
+        <div class="step"><b>03 多智能体</b><span id="stepMulti">三人各自记分，旁观行为也会传开</span></div>
+        <div class="step">
+          <b>04 智能体评估</b><span id="stepEval">可信度 0 / 100 · 基线 20</span>
+          <div class="bar"><i id="scoreBar"></i></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <p class="note">这是基于 GTA 系列公开玩法制作的本地演示：人物、台词与数值均为模拟，不是官方剧情或真实游戏数据。</p>
+  <script src="gta6-story.js"></script>
+</body>
+</html>
