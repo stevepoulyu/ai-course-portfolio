@@ -38,9 +38,10 @@
         <div class="login-error" id="loginError" role="alert"></div>
         <button class="btn btn-primary" id="loginBtn" type="button" hidden>登录并进入训练席位</button>
 
-        <div class="divider"><span>或</span></div>
+        <div class="divider"><span>或，免短信登录（推荐）</span></div>
         <button class="btn btn-wechat" id="wechatBtn" type="button">微信快捷登录</button>
-        <p class="gate-hint">验证码仅用于区分你的训练席位，不会用于其他用途。</p>
+        <button class="btn btn-wb" id="wbBtn" type="button">WorkBuddy 账号登录</button>
+        <p class="gate-hint">手机验证码受平台限额（每分钟 1 条、每天有上限）。收不到或提示次数用完时，直接改用上面两种免短信登录。验证码仅用于区分你的训练席位。</p>
       </div>
 
       <div class="signed-line" id="signedLine" hidden>
@@ -48,7 +49,7 @@
         <span>已登录：<b id="gateName">玩家</b></span>
         <button class="btn" id="enterBtn" type="button">进入棋局 →</button>
       </div>
-      <p class="gate-usage">使用说明：对弈需要登录；云端大模型有平台额度与限流，具体额度与用量请到 WorkBuddy 控制台查看。</p>
+      <p class="gate-usage">使用说明：对弈需要登录；短信验证码与云端大模型都有平台额度/限流，具体用量请到 WorkBuddy 控制台查看。短信不可用时请用免短信登录。</p>
     </div>
   </section>
 

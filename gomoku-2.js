@@ -49,6 +49,25 @@
   }
   function showLoginError(msg) { $('loginError').textContent = msg || ''; }
 
+  // 云端鉴权错误 → 用户看得懂的中文，并指出可用的免短信登录路径
+  function friendlyAuthError(err) {
+    const raw = String((err && err.message) || err || '');
+    const cause = String((err && err.cause && (err.cause.error_description || err.cause.message)) || '');
+    const all = raw + ' ' + cause;
+    if (/dailylimit|phonenumberdailylimit|每天.*上限|当天.*次数/i.test(all))
+      return '同一手机号当天的验证码次数已用完（平台每日限额），请明天再试。可以直接用下方「微信快捷登录」或「WorkBuddy 账号登录」，不需要短信。';
+    if (/per minute|1 text message|too many|rate.?limit|发送太频繁|频率/i.test(all))
+      return '发送太频繁了：同一手机号每分钟最多 1 条验证码，请等 1 分钟再试。也可以直接用微信 / WorkBuddy 账号登录。';
+    if (/quota|额度|insufficient|余额/i.test(all))
+      return '应用的短信额度暂时用完了，请稍后再试，或改用微信 / WorkBuddy 账号登录。';
+    if (/verification|token|code|验证码/i.test(all) && /expired|invalid|wrong|错误|过期/i.test(all))
+      return '验证码错误或已过期，请点「重发」重新获取。';
+    if (/invalid.*phone|phone.*invalid|号码格式/i.test(all))
+      return '手机号格式不正确，请检查后重试。';
+    if (/[一-龥]/.test(raw)) return raw.slice(0, 90) + '。也可以换另一种免短信方式再试一次。';
+    return '操作失败：' + (raw.slice(0, 80) || '未知错误') + '。推荐改用微信 / WorkBuddy 账号登录。';
+  }
+
   // 静态副本（如 GitHub Pages）无法使用云端通道，给出进入完整版的自救入口
   function guardHost() {
     const host = location.hostname;
@@ -65,14 +84,18 @@
     try {
       const url = new URL(location.href);
       if (url.searchParams.has('code') || url.searchParams.has('error')) {
-        const provider = url.searchParams.get('provider');
+        // 回调页不一定带回 provider 参数，用发起登录时记下的方式兜底
+        const provider = url.searchParams.get('provider')
+          || sessionStorage.getItem('gomoku_oauth_provider') || 'wechat';
         const handler = provider === 'workbuddy' ? cloud.auth.handleWorkBuddyCallback
-          : provider === 'wechat' ? cloud.auth.handleWechatWebCallback : null;
+          : cloud.auth.handleWechatWebCallback;
         if (typeof handler === 'function') {
-          const { data: session, error } = await handler.call(cloud.auth);
-          if (!error && session) {
-            for (const k of ['code', 'state', 'provider']) url.searchParams.delete(k);
+          const res = await handler.call(cloud.auth);
+          if (res && res.error) showLoginError(friendlyAuthError(res.error));
+          else {
+            for (const k of ['code', 'state', 'provider', 'provider_id', 'error', 'error_description']) url.searchParams.delete(k);
             history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+            sessionStorage.removeItem('gomoku_oauth_provider');
           }
         }
       }
@@ -81,7 +104,9 @@
     } catch (e) {
       state.session = null;
     }
-    renderGate();
+    // 已有会话直接进棋局，避免停在「已登录」门禁让人以为没登上
+    if (state.session && state.session.user) await enterApp();
+    else renderGate();
   }
 
   function renderGate() {
@@ -111,13 +136,13 @@
     $('sendCodeBtn').disabled = true;
     try {
       const sent = await cloud.auth.sendOtp({ phone });
-      if (sent.error) { showLoginError(sent.error.message || '验证码发送失败'); return; }
+      if (sent.error) { showLoginError(friendlyAuthError(sent.error)); return; }
       pendingOtp = { phone, ...sent.data };
       $('codeRow').hidden = false;
       $('loginBtn').hidden = false;
       setStatus('验证码已发送', false);
     } catch (e) {
-      showLoginError('验证码发送失败，请稍后重试');
+      showLoginError(friendlyAuthError(e));
     } finally {
       $('sendCodeBtn').disabled = false;
     }
@@ -135,27 +160,29 @@
         isExistingUser: pendingOtp.isExistingUser,
         token: code
       });
-      if (done.error) { showLoginError(done.error.message || '登录失败'); return; }
+      if (done.error) { showLoginError(friendlyAuthError(done.error)); return; }
       state.session = done.data;
       pendingOtp = null;
       enterApp();
     } catch (e) {
-      showLoginError('登录失败，请重试');
+      showLoginError(friendlyAuthError(e));
     } finally {
       $('loginBtn').disabled = false;
     }
   }
 
-  async function wechatLogin() {
+  async function oauthLogin(provider) {
+    const label = provider === 'workbuddy' ? 'WorkBuddy 账号登录' : '微信快捷登录';
     try {
       const back = new URL(location.href);
-      back.pathname = '/';
-      for (const k of ['code', 'state', 'provider']) back.searchParams.delete(k);
-      const { data, error } = await cloud.auth.signInWithOAuth({ provider: 'wechat', redirectTo: back.toString() });
-      if (error) { showLoginError(error.message || '微信登录暂不可用'); return; }
+      for (const k of ['code', 'state', 'provider', 'provider_id', 'error', 'error_description']) back.searchParams.delete(k);
+      // 回调必须回到本页，否则登录态不会进入棋局；同时记住发起方式
+      sessionStorage.setItem('gomoku_oauth_provider', provider);
+      const { data, error } = await cloud.auth.signInWithOAuth({ provider, redirectTo: back.toString() });
+      if (error) { showLoginError(friendlyAuthError(error)); return; }
       location.assign(data.url);
     } catch (e) {
-      showLoginError('微信登录暂不可用，请稍后重试');
+      showLoginError(label + '暂不可用：' + String((e && e.message) || e));
     }
   }
 
@@ -670,7 +697,8 @@
   $('sendCodeBtn').addEventListener('click', sendCode);
   $('resendBtn').addEventListener('click', sendCode);
   $('loginBtn').addEventListener('click', submitLogin);
-  $('wechatBtn').addEventListener('click', wechatLogin);
+  $('wechatBtn').addEventListener('click', () => oauthLogin('wechat'));
+  $('wbBtn').addEventListener('click', () => oauthLogin('workbuddy'));
   $('enterBtn').addEventListener('click', enterApp);
   $('logoutBtn').addEventListener('click', logout);
   canvas.addEventListener('click', onPlayerMove);

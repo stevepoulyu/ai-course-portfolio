@@ -28,6 +28,7 @@ button { font-family: inherit; }
 .btn-primary { background: #ff4f8b; border-color: #ffb7d2; color: #fff; }
 .btn-ghost { border-color: #4a5b93; background: transparent; color: #9fb3d9; }
 .btn-wechat { background: #1fbf6f; border-color: #a6f2c9; color: #06210f; width: 100%; }
+.btn-wb { background: #4a7cff; border-color: #a9c4ff; color: #06122e; width: 100%; margin-top: 8px; }
 .link-btn { background: none; border: 0; color: #5ce8ff; cursor: pointer; font-size: 12px; text-decoration: underline; }
 input, select {
   font-family: inherit; font-size: 14px; color: #fff;
