@@ -4,6 +4,7 @@ window.HECTOR_PROJECTS = [
   {
     id: 'agent',
     file: 'agent.html',
+    cover: 'assets/projects/agent-cover.webp',
     visual: 'agent',
     num: '01',
     theme: 'theme-agent',
@@ -27,6 +28,7 @@ window.HECTOR_PROJECTS = [
   {
     id: 'machine-learning',
     file: 'machine-learning.html',
+    cover: 'assets/projects/machine-learning-cover.webp',
     visual: 'machine-learning',
     num: '02',
     theme: 'theme-ml',
@@ -50,6 +52,7 @@ window.HECTOR_PROJECTS = [
   {
     id: 'ai-game',
     file: 'ai-game.html',
+    cover: 'assets/projects/ai-game-cover.webp',
     visual: 'ai-game',
     num: '03',
     theme: 'theme-game',

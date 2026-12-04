@@ -18,11 +18,27 @@ tick();
 // ===== 从数据渲染三个项目屏 =====
 const projects = Array.isArray(window.HECTOR_PROJECTS) ? window.HECTOR_PROJECTS : [];
 const screensHost = document.getElementById('projectScreens');
+const launcherHost = document.getElementById('projectLauncher');
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[ch]);
+}
+
+// 封面屏的三个矩形图片按钮
+if (launcherHost) {
+  launcherHost.innerHTML = projects.map((p) => `
+    <a class="project-card ${escapeHtml(p.theme)}" href="${escapeHtml(p.file || '#' + p.id)}" aria-label="打开${escapeHtml(p.title)}详情页">
+      ${p.cover ? `<img class="project-card-img" src="${escapeHtml(p.cover)}" alt="" aria-hidden="true" loading="lazy" />` : ''}
+      <span class="project-card-shade" aria-hidden="true"></span>
+      <span class="project-card-content">
+        <span class="project-card-num">${escapeHtml(p.num)}</span>
+        <span class="project-card-title">${escapeHtml(p.title)}</span>
+        <span class="project-card-sub">${escapeHtml(p.sub)}</span>
+        <span class="project-card-arrow" aria-hidden="true">↗</span>
+      </span>
+    </a>`).join('');
 }
 
 if (screensHost) {

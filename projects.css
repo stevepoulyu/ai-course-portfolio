@@ -4,6 +4,41 @@
 .projects-cover .cover-title { font-size: clamp(40px, 7vw, 80px); line-height: 1.2; margin: 6px 0 12px; }
 .projects-cover .lead { color: var(--ink-light); }
 
+/* ===== 封面屏：三个矩形图片按钮 ===== */
+.project-launcher {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px; width: min(1120px, 86vw); margin: 30px auto 4px;
+}
+.project-card {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: block; min-height: 188px; border-radius: 24px;
+  border: 1px solid rgba(255,255,255,.92);
+  background: rgba(255,255,255,.58);
+  box-shadow: 0 18px 40px -24px rgba(80,95,140,.55);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  text-decoration: none; color: var(--ink); text-align: left;
+  transition: transform .3s, box-shadow .3s, border-color .3s;
+}
+.project-card:hover { transform: translateY(-7px); box-shadow: 0 28px 50px -22px rgba(80,95,140,.62); border-color: #fff; }
+.project-card:focus-visible { outline: 2px solid #8799d5; outline-offset: 4px; }
+.project-card-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  transform: scale(1.14) translate(-3%, -3%);
+  transition: transform .6s; z-index: -2;
+}
+.project-card:hover .project-card-img { transform: scale(1.2) translate(-4%, -4%); }
+.project-card-shade {
+  position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,.44) 46%, rgba(255,255,255,.82) 100%);
+}
+.project-card-content { position: relative; display: block; padding: 20px 22px 18px; min-height: 188px; box-sizing: border-box; }
+.project-card-num { display: block; font-family: 'Nunito', sans-serif; font-size: 11px; letter-spacing: .18em; color: #8799c9; }
+.project-card-title { display: block; margin-top: 24px; font-family: 'ZCOOL KuaiLe', 'Nunito', sans-serif; font-size: clamp(20px, 2.1vw, 28px); line-height: 1.25; }
+.project-card-sub { display: block; margin-top: 8px; font-size: 12.5px; line-height: 1.6; color: var(--ink-light); max-width: 88%; }
+.project-card-arrow { position: absolute; right: 20px; bottom: 18px; font-size: 18px; color: #8799c9; transition: transform .25s; }
+.project-card:hover .project-card-arrow, .project-card:focus-visible .project-card-arrow { transform: translate(4px, -4px); }
+
 /* ===== AI 伙伴：点头像冒台词 ===== */
 .companions {
   display: flex; justify-content: center; flex-wrap: wrap; gap: 12px;
@@ -282,6 +317,21 @@
   .visual-topline { font-size: 11px; }
   .flow-svg, .graph-svg { min-height: 190px; }
   .chart-tip { display: none !important; }
+  .project-launcher { gap: 10px; width: 94vw; }
+  .project-card { min-height: 150px; border-radius: 18px; }
+  .project-card-content { min-height: 150px; padding: 14px 16px; }
+  .project-card-title { margin-top: 14px; font-size: 20px; }
+  .project-card-sub { font-size: 11px; }
+  .project-card-arrow { right: 14px; bottom: 14px; }
+  .projects-cover { align-items: flex-start; padding-top: 92px; }
+  .projects-cover .hero-center { width: 100%; }
+  .projects-cover .hero-eyebrow { margin-bottom: 8px; }
+  .projects-cover .cover-title { font-size: clamp(36px, 10vw, 52px); margin: 4px 0 8px; }
+  .projects-cover .lead { font-size: 14px; line-height: 1.65; }
+  .project-launcher { margin-top: 18px; }
+  .companions { margin: 14px 0 8px; gap: 8px; }
+  .companion { width: 38px; height: 38px; font-size: 18px; }
+  .keyboard-hint { margin-top: 10px; }
 }
 
 @media (max-width: 520px) {
@@ -300,6 +350,14 @@
   .maze-metrics strong { font-size: 15px; }
   .maze-explain { display: none; }
   .visual-tabs button { padding: 6px 11px; }
+  .project-launcher {
+    display: flex; width: 100%; padding: 0 20px 8px;
+    gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .project-launcher::-webkit-scrollbar { display: none; }
+  .project-card { flex: 0 0 min(78vw, 300px); min-height: 158px; scroll-snap-align: center; }
+  .project-card-content { min-height: 158px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
