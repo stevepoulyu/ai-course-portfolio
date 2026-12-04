@@ -1,5 +1,7 @@
 /* 下棋 2.0 · 会学习的五子棋 AI：深色棋室 + 霓虹点缀，独立于像素风 */
 * { box-sizing: border-box; }
+/* 必须全局兜底：下面若干组件写了 display，会覆盖 hidden 属性的 UA 样式，导致隐藏层盖住棋盘 */
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
@@ -61,6 +63,7 @@ label { display: grid; gap: 6px; color: #9fb3d9; font-size: 12px; text-align: le
 .divider { display: flex; align-items: center; gap: 10px; color: #5e74a8; font-size: 11px; margin: 2px 0; }
 .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #2a3a6b; }
 .gate-hint { color: #6d81ad; font-size: 10px; text-align: center; margin: 4px 0 0; }
+.gate-note { color: #9fb3d9; font-size: 12px; margin: 0 0 16px; text-align: center; }
 .signed-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding-top: 18px; border-top: 2px dashed #2a3a6b; font-size: 13px; }
 .signed-line .btn { margin-left: auto; }
 .avatar {

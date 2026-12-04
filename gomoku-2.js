@@ -49,23 +49,11 @@
   }
   function showLoginError(msg) { $('loginError').textContent = msg || ''; }
 
-  // 云端鉴权错误 → 用户看得懂的中文，并指出可用的免短信登录路径
+  // 登录失败给用户看得懂的中文
   function friendlyAuthError(err) {
     const raw = String((err && err.message) || err || '');
-    const cause = String((err && err.cause && (err.cause.error_description || err.cause.message)) || '');
-    const all = raw + ' ' + cause;
-    if (/dailylimit|phonenumberdailylimit|每天.*上限|当天.*次数/i.test(all))
-      return '同一手机号当天的验证码次数已用完（平台每日限额），请明天再试。可以直接用下方「微信快捷登录」或「WorkBuddy 账号登录」，不需要短信。';
-    if (/per minute|1 text message|too many|rate.?limit|发送太频繁|频率/i.test(all))
-      return '发送太频繁了：同一手机号每分钟最多 1 条验证码，请等 1 分钟再试。也可以直接用微信 / WorkBuddy 账号登录。';
-    if (/quota|额度|insufficient|余额/i.test(all))
-      return '应用的短信额度暂时用完了，请稍后再试，或改用微信 / WorkBuddy 账号登录。';
-    if (/verification|token|code|验证码/i.test(all) && /expired|invalid|wrong|错误|过期/i.test(all))
-      return '验证码错误或已过期，请点「重发」重新获取。';
-    if (/invalid.*phone|phone.*invalid|号码格式/i.test(all))
-      return '手机号格式不正确，请检查后重试。';
-    if (/[一-龥]/.test(raw)) return raw.slice(0, 90) + '。也可以换另一种免短信方式再试一次。';
-    return '操作失败：' + (raw.slice(0, 80) || '未知错误') + '。推荐改用微信 / WorkBuddy 账号登录。';
+    if (/[一-龥]/.test(raw)) return raw.slice(0, 90);
+    return '登录未完成：' + (raw.slice(0, 70) || '请重试');
   }
 
   // 静态副本（如 GitHub Pages）无法使用云端通道，给出进入完整版的自救入口
@@ -84,19 +72,14 @@
     try {
       const url = new URL(location.href);
       if (url.searchParams.has('code') || url.searchParams.has('error')) {
-        // 回调页不一定带回 provider 参数，用发起登录时记下的方式兜底
-        const provider = url.searchParams.get('provider')
-          || sessionStorage.getItem('gomoku_oauth_provider') || 'wechat';
-        const handler = provider === 'workbuddy' ? cloud.auth.handleWorkBuddyCallback
-          : cloud.auth.handleWechatWebCallback;
+        // 本站只有 WorkBuddy 账号登录一种方式，回调统一由它处理
+        const handler = cloud.auth.handleWorkBuddyCallback;
         if (typeof handler === 'function') {
           const res = await handler.call(cloud.auth);
           if (res && res.error) showLoginError(friendlyAuthError(res.error));
-          else {
-            for (const k of ['code', 'state', 'provider', 'provider_id', 'error', 'error_description']) url.searchParams.delete(k);
-            history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
-            sessionStorage.removeItem('gomoku_oauth_provider');
-          }
+          for (const k of ['code', 'state', 'provider', 'provider_id', 'error', 'error_description']) url.searchParams.delete(k);
+          history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+          sessionStorage.removeItem('gomoku_oauth_provider');
         }
       }
       const { data: session } = await cloud.auth.getSession();
@@ -110,79 +93,22 @@
   }
 
   function renderGate() {
-    const u = state.session && state.session.user;
     $('gate').hidden = false;
     $('app').hidden = true;
-    if (u) {
-      $('loginBox').hidden = true;
-      $('signedLine').hidden = false;
-      $('gateName').textContent = u.name || '玩家';
-      $('gateAvatar').textContent = (u.name || 'me').slice(0, 2);
-    } else {
-      $('loginBox').hidden = false;
-      $('signedLine').hidden = true;
-    }
+    $('loginBox').hidden = false;
   }
 
-  // ---------- 登录：手机号 OTP ----------
-  let pendingOtp = null;
-  function validatePhone(phone) { return /^1\d{10}$/.test(phone); }
-  function onPhoneInput() { $('phoneError').textContent = ''; }
-
-  async function sendCode() {
-    const phone = $('phoneInput').value.trim();
-    if (!validatePhone(phone)) { $('phoneError').textContent = '请输入正确的 11 位手机号'; return; }
-    $('phoneError').textContent = ''; showLoginError('');
-    $('sendCodeBtn').disabled = true;
-    try {
-      const sent = await cloud.auth.sendOtp({ phone });
-      if (sent.error) { showLoginError(friendlyAuthError(sent.error)); return; }
-      pendingOtp = { phone, ...sent.data };
-      $('codeRow').hidden = false;
-      $('loginBtn').hidden = false;
-      setStatus('验证码已发送', false);
-    } catch (e) {
-      showLoginError(friendlyAuthError(e));
-    } finally {
-      $('sendCodeBtn').disabled = false;
-    }
-  }
-
-  async function submitLogin() {
-    const code = $('codeInput').value.trim();
-    if (!pendingOtp) { showLoginError('请先获取验证码'); return; }
-    if (!/^\d{6}$/.test(code)) { showLoginError('请输入 6 位验证码'); return; }
-    showLoginError(''); $('loginBtn').disabled = true;
-    try {
-      const done = await cloud.auth.verifyOtp({
-        phone: pendingOtp.phone,
-        verificationId: pendingOtp.verificationId,
-        isExistingUser: pendingOtp.isExistingUser,
-        token: code
-      });
-      if (done.error) { showLoginError(friendlyAuthError(done.error)); return; }
-      state.session = done.data;
-      pendingOtp = null;
-      enterApp();
-    } catch (e) {
-      showLoginError(friendlyAuthError(e));
-    } finally {
-      $('loginBtn').disabled = false;
-    }
-  }
-
-  async function oauthLogin(provider) {
-    const label = provider === 'workbuddy' ? 'WorkBuddy 账号登录' : '微信快捷登录';
+  // ---------- 登录：仅 WorkBuddy 账号（免短信） ----------
+  async function oauthLogin() {
     try {
       const back = new URL(location.href);
       for (const k of ['code', 'state', 'provider', 'provider_id', 'error', 'error_description']) back.searchParams.delete(k);
-      // 回调必须回到本页，否则登录态不会进入棋局；同时记住发起方式
-      sessionStorage.setItem('gomoku_oauth_provider', provider);
-      const { data, error } = await cloud.auth.signInWithOAuth({ provider, redirectTo: back.toString() });
+      sessionStorage.setItem('gomoku_oauth_provider', 'workbuddy');
+      const { data, error } = await cloud.auth.signInWithOAuth({ provider: 'workbuddy', redirectTo: back.toString() });
       if (error) { showLoginError(friendlyAuthError(error)); return; }
       location.assign(data.url);
     } catch (e) {
-      showLoginError(label + '暂不可用：' + String((e && e.message) || e));
+      showLoginError('登录暂不可用：' + String((e && e.message) || e));
     }
   }
 
@@ -204,9 +130,10 @@
     const u = state.session.user || {};
     $('myName').textContent = u.name || '玩家';
     $('myAvatar').textContent = (u.name || 'me').slice(0, 2);
-    await loadModels();
-    await loadProfile();
+    // 先让棋盘立刻可操作，云端数据后台异步加载，避免网络慢时点不动
     newGame(false);
+    loadModels();
+    loadProfile();
   }
 
   async function loadModels() {
@@ -480,9 +407,11 @@
     if (winAt(state.board, r, c, BLACK)) { endGame('win'); return; }
     if (state.moves.length === SIZE * SIZE) { endGame('draw'); return; }
     state.turn = WHITE;
+    state.busy = true;
     $('turnInfo').textContent = 'AI 正在思考…';
     setStatus('AI 思考中…', true);
     await aiMove();
+    state.busy = false;
   }
 
   // ---------- 大模型落子（后端） ----------
@@ -693,13 +622,7 @@
   }
 
   // ---------- 事件绑定 ----------
-  $('phoneInput').addEventListener('input', onPhoneInput);
-  $('sendCodeBtn').addEventListener('click', sendCode);
-  $('resendBtn').addEventListener('click', sendCode);
-  $('loginBtn').addEventListener('click', submitLogin);
-  $('wechatBtn').addEventListener('click', () => oauthLogin('wechat'));
-  $('wbBtn').addEventListener('click', () => oauthLogin('workbuddy'));
-  $('enterBtn').addEventListener('click', enterApp);
+  $('wbBtn').addEventListener('click', oauthLogin);
   $('logoutBtn').addEventListener('click', logout);
   canvas.addEventListener('click', onPlayerMove);
   $('newGameBtn').addEventListener('click', () => newGame());
