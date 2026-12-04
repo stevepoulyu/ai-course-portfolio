@@ -6,6 +6,7 @@
   <meta name="description" content="Hector 的个人主页" />
   <title>HI, I'M HECTOR</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="ai-game-pixel.css" />
 </head>
 <body>
   <!-- 背景：磨砂玻璃质感 -->
@@ -88,29 +89,53 @@
       </div>
     </section>
 
-    <!-- ===== 第 4 屏：AI 游戏大板块 ===== -->
-    <section class="screen ai-game-section" id="ai-game">
-      <div class="ai-game-bg" aria-hidden="true">
-        <img src="assets/projects/ai-game-cover.webp" alt="" />
+    <!-- ===== 第 4 屏：AI 游戏大板块（独立像素风） ===== -->
+    <section class="screen pixel-arcade" id="ai-game">
+      <div class="pixel-city" aria-hidden="true">
+        <img src="assets/ai-game-pixel/pixel-city.webp" alt="" />
       </div>
-      <div class="ai-game-inner reveal">
-        <div class="page-tag">03 / AI GAME LAB</div>
-        <div class="ai-game-eyebrow">NEXT LEVEL · 正在开发</div>
-        <h2>让 AI 学会<span class="under">玩游戏</span></h2>
-        <p class="lead">不写死每一步怎么走，只给它目标和奖励。<br />看它能不能在一次次试错里，自己找到通往终点的路。</p>
+      <div class="pixel-scanlines" aria-hidden="true"></div>
 
-        <div class="game-preview" aria-hidden="true">
-          <div class="preview-grid" id="previewGrid"></div>
-          <div class="preview-agent" id="previewAgent">🤖</div>
-          <span class="preview-label">Q-LEARNING · LIVE DEMO</span>
+      <div class="pixel-inner">
+        <div class="pixel-hud">
+          <span>STAGE 03</span>
+          <span class="pixel-hud-title">PIXEL QUEST</span>
+          <span class="pixel-hud-ready">● READY</span>
         </div>
 
-        <div class="ai-game-tags">
-          <span>强化学习</span><span>Q-learning</span><span>探索与利用</span><span>策略形成</span>
-        </div>
+        <div class="pixel-layout">
+          <div class="pixel-copy">
+            <div class="pixel-kicker">PIXEL WORLD · TRAINING GROUND</div>
+            <h2 class="pixel-title"><span>AI GAME</span><em>像素试炼场</em></h2>
+            <p class="pixel-lead">不写死每一步怎么走，只给目标和奖励。<br />看它能不能在一次次试错里，找到通往终点的路。</p>
+            <p class="pixel-desc">先自己玩一局：方向键或 WASD 移动，收集金币，走到出口。大型版本会让角色在试错中学会自己闯关。</p>
 
-        <a href="ai-game.html" class="deep-link ai-game-link">进入 AI 游戏项目 <span>→</span></a>
-        <p class="ai-game-note">大型互动游戏正在路上 · 先看看现在的迷宫智能体</p>
+            <div class="pixel-tags">
+              <span>MAZE</span><span>COIN</span><span>REWARD</span><span>TRAINING</span>
+            </div>
+
+            <div class="pixel-actions">
+              <button type="button" class="pixel-btn pixel-btn-primary" id="pixelPlayBtn">▶ 开始挑战</button>
+              <button type="button" class="pixel-btn" id="pixelDemoBtn">▷ 观看演示</button>
+              <a class="pixel-btn pixel-btn-ghost" href="ai-game.html">查看项目 →</a>
+            </div>
+            <p class="pixel-footnote">大型互动游戏正在制作中 · 当前为可玩预览</p>
+          </div>
+
+          <div class="pixel-console">
+            <div class="pixel-console-top">
+              <span>COIN <b id="pixelCoin">0/3</b></span>
+              <span>STEP <b id="pixelStep">00</b></span>
+              <span id="pixelState">READY</span>
+            </div>
+            <canvas id="pixelCanvas" width="480" height="288" tabindex="0" aria-label="像素迷宫小游戏，使用方向键或 WASD 移动"></canvas>
+            <div class="pixel-console-bottom">
+              <span>WASD / ARROWS</span>
+              <span class="pixel-dots">■ ■ □</span>
+              <span>R 重开</span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -144,5 +169,6 @@
 
   <script src="projects-data.js"></script>
   <script src="script.js"></script>
+  <script src="ai-game-pixel.js"></script>
 </body>
 </html>
