@@ -1,7 +1,7 @@
 /* ============================================================
  * Hector评 · 纯前端文章板块
  * ------------------------------------------------------------
- * · 四个子板块 tab，文章卡片 + 全屏阅读器
+ * · 五个子板块 tab，文章卡片 + 全屏阅读器
  * · 密码「写作模式」：首次自己设密码，之后输入解锁
  *   （SHA-256 哈希存本机；这是便利锁，不是服务端鉴权）
  * · 文章块：段落 / 小标题 / 引用 / 图片 / 音频 / 视频
@@ -9,6 +9,8 @@
  * · 封面：优先文内第一张图；没有则用 AI 生成的通用封面
  *   （按子板块 hue 做色调区分，可「换一张」）
  * · 数据存 localStorage；「导出」生成可提交到仓库的 js 文件
+ * · 「导入」对所有访客开放（无需密码）：文件 / 拖放 / 粘贴 / 示例包，
+ *   解析预览后选「合并 / 替换」，写入本机浏览器；不上传、不改线上内容
  * ============================================================ */
 (() => {
   'use strict';
@@ -277,9 +279,13 @@
       e.appendChild(el('span', 'hr-empty-ico', '📝'));
       e.appendChild(document.createTextNode('「' + c.name + '」还没有文章。'));
       e.appendChild(el('br'));
-      e.appendChild(el('b', null, state.unlocked
-        ? '点右上角「✎ 写文章」开始第一篇。'
-        : '点右上角「✎ 写作模式」解锁后，就能在这里写文章。'));
+      e.appendChild(el('div', 'hr-empty-tip', state.unlocked
+        ? '点右上角「✎ 写文章」开始第一篇，或「⬆ 导入」载入别人分享的文章包。'
+        : '点「⬆ 导入文章」，可以载入别人分享的文章包先读起来，不需要密码。'));
+      const imp = el('button', 'hr-btn hr-btn-primary hr-empty-import', '⬆ 导入文章包');
+      imp.type = 'button';
+      imp.addEventListener('click', openImport);
+      e.appendChild(imp);
       grid.appendChild(e);
       return;
     }
@@ -321,8 +327,10 @@
       b.dataset.act = act;
       box.appendChild(b);
     };
-    if (!state.unlocked) add('auth', '✎ 写作模式', true);
-    else {
+    if (!state.unlocked) {
+      add('auth', '✎ 写作模式', true);
+      add('import', '⬆ 导入文章');
+    } else {
       add('new', '✎ 写文章', true);
       add('export', '⬇ 导出');
       add('import', '⬆ 导入');
@@ -336,8 +344,8 @@
     renderPanel();
     renderTools();
     if ($('hrNote')) $('hrNote').textContent = state.unlocked
-      ? '写作模式已解锁 · 文章保存在当前浏览器；点「⬇ 导出」生成数据文件，提交后线上访客也能看到。'
-      : '文章保存在你当前浏览器里；点右上角「✎ 写作模式」输入密码即可写、改、导出。';
+      ? '写作模式已解锁 · 文章保存在当前浏览器；「⬇ 导出」生成数据文件可提交上线，也能直接发给朋友用「⬆ 导入」打开。'
+      : '文章保存在你当前浏览器里；点「⬆ 导入文章」载入别人分享的文章包，或点「✎ 写作模式」解锁后自己写。';
   }
 
   /* ---------------- 阅读器 ---------------- */
@@ -719,37 +727,235 @@
       sum + (a.blocks || []).filter(b => /^(idb:|data:|blob:)/.test(b.src || '')).length, 0);
     download('hector-review-data.js', buildExport());
     showInfo('导出成功',
-      '已下载 hector-review-data.js。把它覆盖仓库里的同名文件并提交，线上访客就能看到这些文章。' +
-      (n ? '\n\n注意：有 ' + n + ' 个媒体是本机文件，不会随数据文件发布；线上要显示请改用外链，或把文件放进 assets 目录后再导出。' : ''));
+      `已下载 hector-review-data.js。把它覆盖仓库里的同名文件并提交，线上访客就能看到这些文章。
+
+这个文件也能直接发给朋友：对方打开网站点「⬆ 导入文章」，选它就能在自己浏览器里读。` +
+      (n ? `
+
+注意：有 ${n} 个媒体是本机文件，不会随数据文件发布；线上要显示请改用外链，或把文件放进 assets 目录后再导出。` : ''));
   }
-  function importFromText(txt) {
+
+  /* ---------------- 导入流程（访客可用，无需写作密码） ---------------- */
+  const SAMPLE_PACK = 'assets/hector-review/sample-pack.json';
+  const MAX_IMPORT = 200;
+
+  function parsePack(txt) {
+    const raw = String(txt == null ? '' : txt).trim();
+    if (!raw) return { ok: false, error: '内容为空，请选择文件或粘贴文章内容。' };
+    const m = raw.match(/HECTOR_REVIEW_DATA *= *([^]*)/);
+    let body = (m ? m[1] : raw).trim().replace(/; *$/, '').trim();
+    let data;
+    try { data = JSON.parse(body); }
+    catch (e) { return { ok: false, error: '不是有效的文章包：需要 JSON 数组，或写作模式导出的 hector-review-data.js。' }; }
     let arr = null;
-    const m = String(txt).match(/HECTOR_REVIEW_DATA\s*=\s*([\s\S]*)/);
-    const body = m ? m[1].trim().replace(/;\s*$/, '') : String(txt).trim();
-    try { arr = JSON.parse(body); } catch (e) { arr = null; }
-    if (!Array.isArray(arr)) return -1;
-    let n = 0;
-    arr.forEach(a => { if (a && a.id) { saveLocalArticle(normalize(a)); n++; } });
-    renderAll();
-    return n;
+    if (Array.isArray(data)) arr = data;
+    else if (data && typeof data === 'object') arr = data.articles || data.HECTOR_REVIEW_DATA || data.data || data.list;
+    if (!Array.isArray(arr)) return { ok: false, error: '文章包里没找到文章数组（应为 [...] 或 { "articles": [...] }）。' };
+    const seen = new Map();
+    let invalid = 0;
+    arr.forEach(item => {
+      if (!item || typeof item !== 'object') { invalid++; return; }
+      const a = normalize(item);
+      const hasText = a.title || a.summary || (a.blocks || []).some(b => b.text || b.src);
+      if (!hasText) { invalid++; return; }
+      if (seen.size < MAX_IMPORT) seen.set(a.id, a);
+    });
+    const articles = Array.from(seen.values());
+    if (!articles.length) return { ok: false, error: '没有可用的文章（每篇至少要有标题或正文）。' };
+    const byCat = {};
+    articles.forEach(a => { const k = catOf(a.category).name; byCat[k] = (byCat[k] || 0) + 1; });
+    return { ok: true, articles: articles, invalid: invalid, byCat: byCat };
   }
-  function importData() {
-    const inp = el('input');
-    inp.type = 'file';
-    inp.accept = '.js,.json,.txt,text/javascript,application/json,text/plain';
-    inp.addEventListener('change', () => {
-      const f = inp.files && inp.files[0];
+
+  function applyImport(pack, mode) {
+    const ids = mode === 'replace' ? new Set() : new Set(loadAll().map(a => a.id));
+    if (mode === 'replace') lsSet(KEY_A, JSON.stringify([]));
+    let added = 0, updated = 0;
+    pack.articles.forEach(a => {
+      if (ids.has(a.id)) updated++; else added++;
+      saveLocalArticle(a);
+      ids.add(a.id);
+    });
+    const counts = {};
+    pack.articles.forEach(a => { counts[a.category] = (counts[a.category] || 0) + 1; });
+    const top = Object.keys(counts).sort((x, y) => counts[y] - counts[x])[0];
+    if (top) state.cat = top;
+    renderAll();
+    return { added: added, updated: updated, total: pack.articles.length };
+  }
+
+  function openImport() {
+    const sheet = overlay('hr-import-sheet', false);
+    const form = el('div', 'hr-form');
+    form.appendChild(el('h3', null, '⬆ 导入文章包'));
+    form.appendChild(el('p', 'hr-form-sub',
+      `把别人分享的文章包放进来，就能在自己浏览器里读。
+支持三种方式：选择 / 拖入 .js、.json 文件，或直接粘贴内容；也可以先点「🎁 载入示例文章包」试试。
+文章只保存在这台设备的浏览器里，不会上传，也不会改变网站上的内容。`));
+
+    let pending = null;
+
+    const drop = el('div', 'hr-drop');
+    drop.appendChild(el('span', 'hr-drop-ico', '📦'));
+    drop.appendChild(el('div', null, '把文章包拖到这里，或'));
+    const pick = el('button', 'hr-btn', '📁 选择文件');
+    pick.type = 'button';
+    drop.appendChild(pick);
+    const fileName = el('div', 'hr-drop-name', '支持 .js / .json / .txt');
+    drop.appendChild(fileName);
+    form.appendChild(drop);
+
+    const fileInput = el('input', 'hr-file-input');
+    fileInput.type = 'file';
+    fileInput.accept = '.js,.json,.txt,text/javascript,application/json,text/plain';
+    form.appendChild(fileInput);
+    pick.addEventListener('click', () => fileInput.click());
+
+    const ta = el('textarea', 'hr-textarea hr-import-text');
+    ta.placeholder = '或者把文章包内容粘贴到这里（window.HECTOR_REVIEW_DATA = [...]; 或纯 JSON 数组）';
+    form.appendChild(ta);
+
+    const bar = el('div', 'hr-form-actions');
+    const sampleBtn = el('button', 'hr-btn', '🎁 载入示例文章包');
+    const parseBtn = el('button', 'hr-btn hr-btn-primary', '🔍 解析预览');
+    sampleBtn.type = 'button'; parseBtn.type = 'button';
+    bar.appendChild(sampleBtn); bar.appendChild(parseBtn);
+    form.appendChild(bar);
+
+    const msg = el('div', 'hr-msg');
+    form.appendChild(msg);
+
+    const preview = el('div', 'hr-import-preview');
+    preview.style.display = 'none';
+    form.appendChild(preview);
+
+    const radios = el('div', 'hr-radio-row');
+    const mkRadio = (val, label, sub, checked) => {
+      const lab = el('label', 'hr-radio');
+      const inp = el('input');
+      inp.type = 'radio';
+      inp.name = 'hr-import-mode';
+      inp.value = val;
+      inp.checked = !!checked;
+      lab.appendChild(inp);
+      const box = el('span');
+      box.appendChild(el('b', null, label));
+      box.appendChild(el('small', null, sub));
+      lab.appendChild(box);
+      radios.appendChild(lab);
+      return inp;
+    };
+    const rMerge = mkRadio('merge', '合并', '保留现有文章，同 id 覆盖', true);
+    const rReplace = mkRadio('replace', '替换', '先清空本机已导入的文章', false);
+    form.appendChild(radios);
+
+    const foot = el('div', 'hr-form-actions');
+    const cancel = el('button', 'hr-btn', '取消');
+    const confirm = el('button', 'hr-btn hr-btn-primary', '✅ 确认导入');
+    confirm.disabled = true;
+    cancel.type = 'button'; confirm.type = 'button';
+    foot.appendChild(cancel); foot.appendChild(confirm);
+    form.appendChild(foot);
+    form.appendChild(el('p', 'hr-hint',
+      '想让所有访客都看到这些文章？在「✎ 写作模式」里点「⬇ 导出」，把下载的 hector-review-data.js 覆盖仓库同名文件并提交即可。导出的文件也能直接发给朋友，用这个「⬆ 导入」打开。'));
+    sheet.appendChild(form);
+
+    const setMsg = (text, ok) => { msg.textContent = text || ''; msg.className = 'hr-msg' + (ok ? ' ok' : ''); };
+    const fail = (text) => {
+      pending = null;
+      preview.style.display = 'none';
+      confirm.disabled = true;
+      confirm.textContent = '✅ 确认导入';
+      setMsg(text, false);
+    };
+    const showPreview = (pack) => {
+      pending = pack;
+      preview.style.display = 'block';
+      preview.innerHTML = '';
+      const stat = el('div', 'hr-import-stat');
+      stat.appendChild(el('span', null, '共 ' + pack.articles.length + ' 篇'));
+      if (pack.invalid) stat.appendChild(el('span', null, '跳过无效 ' + pack.invalid + ' 条'));
+      preview.appendChild(stat);
+      preview.appendChild(el('div', 'hr-import-cats',
+        '板块分布：' + Object.keys(pack.byCat).map(k => k + ' ' + pack.byCat[k] + ' 篇').join(' · ')));
+      preview.appendChild(el('div', 'hr-import-list',
+        '预览：' + pack.articles.slice(0, 5).map(a => '《' + (a.title || '未命名') + '》').join('、') + (pack.articles.length > 5 ? ' …' : '')));
+      confirm.disabled = false;
+      confirm.textContent = '✅ 确认导入 ' + pack.articles.length + ' 篇';
+      setMsg('解析成功，确认后写入本机浏览器。', true);
+    };
+    const handleText = (txt, name) => {
+      const pack = parsePack(txt);
+      if (!pack.ok) { fail(pack.error); return; }
+      if (name) fileName.textContent = '已读取：' + name;
+      showPreview(pack);
+    };
+
+    fileInput.addEventListener('change', () => {
+      const f = fileInput.files && fileInput.files[0];
       if (!f) return;
       const r = new FileReader();
-      r.onload = () => {
-        const n = importFromText(String(r.result || ''));
-        showInfo(n < 0 ? '导入失败' : '导入完成', n < 0
-          ? '文件格式不对，请选择写作模式导出的 hector-review-data.js 或 JSON 备份。'
-          : '已导入 ' + n + ' 篇文章（相同 id 会覆盖）。');
-      };
+      r.onload = () => handleText(String(r.result || ''), f.name);
+      r.onerror = () => fail('文件读取失败，请重试或改用粘贴。');
       r.readAsText(f);
     });
-    inp.click();
+    ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => {
+      e.preventDefault(); drop.classList.add('drag');
+    }));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => {
+      e.preventDefault(); drop.classList.remove('drag');
+    }));
+    drop.addEventListener('drop', e => {
+      const dt = e.dataTransfer;
+      const f = dt && dt.files && dt.files[0];
+      if (f) {
+        const r = new FileReader();
+        r.onload = () => handleText(String(r.result || ''), f.name);
+        r.onerror = () => fail('文件读取失败，请重试或改用粘贴。');
+        r.readAsText(f);
+      } else {
+        const t = dt && dt.getData('text');
+        if (t) { ta.value = t; handleText(t, '拖入的文本'); }
+      }
+    });
+
+    sampleBtn.addEventListener('click', () => {
+      sampleBtn.disabled = true;
+      sampleBtn.textContent = '载入中…';
+      setMsg('', false);
+      fetch(SAMPLE_PACK, { cache: 'no-store' })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+        .then(t => {
+          sampleBtn.disabled = false;
+          sampleBtn.textContent = '🎁 载入示例文章包';
+          ta.value = t;
+          handleText(t, '示例文章包（5 篇）');
+        })
+        .catch(err => {
+          sampleBtn.disabled = false;
+          sampleBtn.textContent = '🎁 载入示例文章包';
+          fail('示例文章包载入失败：' + err.message + '。可以改用「📁 选择文件」或粘贴内容。');
+        });
+    });
+    parseBtn.addEventListener('click', () => handleText(ta.value, ''));
+    cancel.addEventListener('click', closeOverlay);
+    confirm.addEventListener('click', () => {
+      if (!pending) return;
+      const mode = rReplace.checked ? 'replace' : 'merge';
+      const res = applyImport(pending, mode);
+      closeOverlay();
+      showInfo('导入完成 ✅',
+        `已写入 ${res.total} 篇文章（新增 ${res.added} 篇、更新 ${res.updated} 篇），保存在这台设备的浏览器里。
+
+这些文章只有你自己能看到，不会发布到网站上。想让所有访客看到，请用「✎ 写作模式 → ⬇ 导出」生成数据文件并提交到仓库。`);
+    });
+  }
+
+  /* 控制台/测试兼容接口：解析后按「合并」导入，失败返回 -1 */
+  function importFromText(txt) {
+    const pack = parsePack(txt);
+    if (!pack.ok) return -1;
+    return applyImport(pack, 'merge').total;
   }
 
   /* ---------------- 事件绑定 & 初始化 ---------------- */
@@ -762,7 +968,7 @@
         case 'auth': openAuth(false); break;
         case 'new': openEditor(null); break;
         case 'export': exportData(); break;
-        case 'import': importData(); break;
+        case 'import': openImport(); break;
         case 'passwd': openAuth(true); break;
         case 'lock': state.unlocked = false; renderAll(); break;
       }
