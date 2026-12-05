@@ -7,6 +7,23 @@
   <title>HI, I'M HECTOR</title>
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="ai-game-pixel.css" />
+  <link rel="stylesheet" href="hector-review.css" />
+  <script>
+    /* 主题引导：在 CSS 渲染前定好深浅，避免刷新闪白 */
+    (function () {
+      try {
+        var k = 'hector_theme_v1', s = localStorage.getItem(k);
+        var d = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var t = (s === 'dark' || s === 'light') ? s : (d ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.classList.toggle('theme-dark', t === 'dark');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+        document.documentElement.classList.remove('theme-dark');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="theme.css" />
 </head>
 <body>
   <!-- 背景：磨砂玻璃质感 -->
@@ -29,6 +46,7 @@
         <a href="#home" class="active" data-nav>主页</a>
         <a href="#projects" data-nav>我的项目</a>
         <a href="#ai-game" data-nav>AI 游戏</a>
+        <a href="#hector-review" data-nav>Hector评</a>
         <a href="#feedback" data-nav>留言反馈</a>
       </div>
       <button class="nav-toggle" id="navToggle" aria-label="打开菜单" aria-expanded="false">
@@ -139,10 +157,38 @@
       </div>
     </section>
 
-    <!-- ===== 第 5 屏：留言反馈 ===== -->
+    <!-- ===== 第 5 屏：Hector评 ===== -->
+    <section class="screen hr-screen" id="hector-review">
+      <div class="screen-inner hr-inner">
+        <div class="page-tag">04 / Hector评</div>
+        <div class="hr-head">
+          <div>
+            <h2>写点<span class="under">自己的看法</span> ✍️</h2>
+            <p class="lead">书影音、代码、游戏、摔角——四个小角落，放我自己写的评论与随笔。</p>
+          </div>
+          <div class="hr-tools" id="hrTools"></div>
+        </div>
+
+        <div class="hr-tabs" id="hrTabs" role="tablist" aria-label="Hector评 子板块"></div>
+
+        <div class="hr-panel">
+          <div class="hr-panel-head">
+            <div>
+              <div class="hr-panel-title" id="hrPanelTitle"></div>
+              <div class="hr-panel-desc" id="hrPanelDesc"></div>
+            </div>
+            <span class="hr-count" id="hrCount"></span>
+          </div>
+          <div class="hr-grid" id="hrGrid"></div>
+        </div>
+        <p class="hr-note" id="hrNote"></p>
+      </div>
+    </section>
+
+    <!-- ===== 第 6 屏：留言反馈 ===== -->
     <section class="screen" id="feedback">
       <div class="screen-inner reveal">
-        <div class="page-tag">04 / 留言反馈</div>
+        <div class="page-tag">05 / 留言反馈</div>
         <h2>和我说点什么吧 💬</h2>
         <p class="lead">建议、问题，或者只是想打个招呼，都欢迎写下来。我会认真看每一条。</p>
 
@@ -170,5 +216,8 @@
   <script src="projects-data.js"></script>
   <script src="script.js"></script>
   <script src="ai-game-pixel.js"></script>
+  <script src="hector-review-data.js"></script>
+  <script src="hector-review.js"></script>
+  <script src="theme.js"></script>
 </body>
 </html>

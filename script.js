@@ -104,7 +104,7 @@ document.getElementById('sayHi').addEventListener('click', (e) => {
 const progress = document.getElementById('scrollProgress');
 const header = document.getElementById('siteHeader');
 const navLinks = [...document.querySelectorAll('#navLinks a')];
-const pages = ['home', 'projects', 'ai-game', 'feedback'].map(id => document.getElementById(id));
+const pages = ['home', 'projects', 'ai-game', 'hector-review', 'feedback'].map(id => document.getElementById(id));
 function onScroll() {
   const top = scrollY, max = document.documentElement.scrollHeight - innerHeight;
   progress.style.width = (max > 0 ? (top / max) * 100 : 0) + '%';

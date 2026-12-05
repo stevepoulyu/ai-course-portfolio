@@ -9,6 +9,22 @@
   <link rel="stylesheet" href="projects.css" />
   <link rel="stylesheet" href="project-details.css" />
   <link rel="stylesheet" href="ml-lab.css" />
+  <script>
+    /* 主题引导：在 CSS 渲染前定好深浅，避免刷新闪白 */
+    (function () {
+      try {
+        var k = 'hector_theme_v1', s = localStorage.getItem(k);
+        var d = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var t = (s === 'dark' || s === 'light') ? s : (d ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.classList.toggle('theme-dark', t === 'dark');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+        document.documentElement.classList.remove('theme-dark');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="theme.css" />
 </head>
 <body data-project="machine-learning">
   <div class="bg-layer" aria-hidden="true"><span class="blob blob-1"></span><span class="blob blob-2"></span><span class="blob blob-3"></span><span class="blob blob-4"></span><div class="bg-noise"></div></div>
@@ -26,5 +42,6 @@
   <script src="project-visuals.js"></script>
   <script src="project-details.js"></script>
   <script src="ml-lab.js"></script>
+  <script src="theme.js"></script>
 </body>
 </html>

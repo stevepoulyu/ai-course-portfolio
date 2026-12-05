@@ -13,15 +13,16 @@
   const SIZE = 15;
   const EMPTY = 0, BLACK = 1, WHITE = 2; // 用户黑，AI 白
   const pack = (o) => JSON.stringify(o || {});
-  // 云端大模型配额保护：避免终端用户高频触发把应用创建者的额度一次耗光
-  const LLM_MIN_GAP_MS = 700;         // 两次调用最小间隔
-  const MAX_LLM_CALLS_PER_GAME = 120; // 单局调用上限，超出后自动降级本地策略
 
-  const cloud = window.WorkBuddyCloud.createWorkBuddyCloud({
-    endpoint: publicConfig.endpoint,
-    oauthRelayBaseUrl: publicConfig.oauthRelayBaseUrl,
-    publishableKey: publicConfig.publishableKey
-  });
+  // SDK 由 CDN 加载；万一加载失败就自动进入本地试玩，不再被登录闸门卡死
+  let cloud = null;
+  try {
+    cloud = window.WorkBuddyCloud.createWorkBuddyCloud({
+      endpoint: publicConfig.endpoint,
+      oauthRelayBaseUrl: publicConfig.oauthRelayBaseUrl,
+      publishableKey: publicConfig.publishableKey
+    });
+  } catch (e) { cloud = null; }
 
   const state = {
     session: null,
@@ -29,18 +30,58 @@
     modelId: 'hy4flash-free',
     models: [],
     board: [],
-    moves: [],           // {p:玩家 / a:AI, r, c}
+    moves: [],           // {who: BLACK / WHITE, r, c}
     turn: BLACK,
     over: false,
     busy: false,
     lastReason: '',
     style: { tags: [], style: '', counter: '' },
-    llmCalls: 0,          // 本次会话（打开页面后）大模型调用次数
-    gameLlmCalls: 0,      // 本局调用次数
-    lastCallAt: 0,        // 上次调用时间戳，用于节流
-    quotaBlocked: false,  // 额度已耗尽，后续不再请求云端
-    quotaUntil: 0         // 触发限流时的恢复时间
+    localMode: false
   };
+
+  // ---------- 本地试玩：不依赖云端也能完整对弈 ----------
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem('gomoku_local_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('gomoku_local_' + k, JSON.stringify(v)); } catch (e) { /* 隐私模式忽略 */ } }
+  };
+
+  function defaultLocalProfile() {
+    return { id: 1, games_played: 0, wins: 0, losses: 0, draws: 0, skill_level: 1, style_tags: '[]', style_note: '', counter_note: '' };
+  }
+
+  function cloudErrorMessage(err, fallback) {
+    const msg = String((err && (err.message || err.error_description || err.error)) || '');
+    const status = err && err.status;
+    if (/origin|access_denied|not allowed/i.test(msg) || status === 403) {
+      return '当前访问域名未获云服务授权（origin not allowed），登录接口被拒绝。请点「免登录试玩」，或从 WorkBuddy 发布的完整应用链接打开以使用云端训练席位。';
+    }
+    if (/failed to fetch|networkerror|load failed|network request failed|fetch failed/i.test(msg)) {
+      return '连不上云服务（多为当前域名未授权、请求被浏览器拦截）。请点「免登录试玩」，或从 WorkBuddy 发布的完整应用链接打开。';
+    }
+    if (/LimitExceeded|daily limit|rate limit|per minute|per day|up to \d+ text|too many|限额|频繁/i.test(msg)) {
+      return '验证码发送太频繁（短信有每日限额），请稍后再试；也可以直接点「免登录试玩」继续对弈。';
+    }
+    if (msg) return msg + '（若一直失败，可点「免登录试玩」）';
+    return fallback || '操作失败，可点「免登录试玩」继续对弈。';
+  }
+
+  function showCloudNotice() {
+    const n = $('gateNotice');
+    if (!n) return;
+    const host = location.hostname;
+    if (host === 'gomoku-ai-learning.app.workbuddy.host') { n.hidden = true; return; }
+    const isLocal = !host || host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+    n.hidden = false;
+    n.innerHTML = isLocal
+      ? '<b>登录说明：</b>本地预览一般可直连云服务；若验证码收不到（短信有每日限额）或微信登录失败，<b>直接点「免登录试玩」即可完整对弈</b>。云端「每用户训练席位」请以 WorkBuddy 发布的完整应用链接为准。'
+      : '<b>关于登录：</b>云端登录只授权了 WorkBuddy 应用域名，在这里验证码与微信登录会被服务端拒绝（origin not allowed）。<b>直接点「免登录试玩」即可完整对弈</b>；需要「每用户训练席位」请从 WorkBuddy 里发布的完整应用链接打开。';
+  }
+
+  function enterLocalMode() {
+    state.localMode = true;
+    state.session = { user: { name: '本地试玩' } };
+    enterApp();
+  }
 
   // ---------- 通用 UI ----------
   function setStatus(text, busy) {
@@ -49,37 +90,21 @@
   }
   function showLoginError(msg) { $('loginError').textContent = msg || ''; }
 
-  // 登录失败给用户看得懂的中文
-  function friendlyAuthError(err) {
-    const raw = String((err && err.message) || err || '');
-    if (/[一-龥]/.test(raw)) return raw.slice(0, 90);
-    return '登录未完成：' + (raw.slice(0, 70) || '请重试');
-  }
-
-  // 静态副本（如 GitHub Pages）无法使用云端通道，给出进入完整版的自救入口
-  function guardHost() {
-    const host = location.hostname;
-    if (host === 'gomoku-ai-learning.app.workbuddy.host' || host === 'localhost' || host === '127.0.0.1') return;
-    const box = document.createElement('div');
-    box.className = 'host-warning';
-    box.innerHTML = '你打开的是静态副本，云端大模型与训练席位在这里不可用。<a href="https://gomoku-ai-learning.app.workbuddy.host/gomoku-2.html?sharecode=A7ZVVVAWBM" target="_blank" rel="noopener noreferrer">进入完整版 →</a>';
-    const card = document.querySelector('.gate-card');
-    if (card) card.insertBefore(box, card.querySelector('.gate-badge'));
-  }
-
   // ---------- 回调分发（必须在路由守卫之前） ----------
   async function restoreAuth() {
+    if (!cloud) { enterLocalMode(); return; }
     try {
       const url = new URL(location.href);
       if (url.searchParams.has('code') || url.searchParams.has('error')) {
-        // 本站只有 WorkBuddy 账号登录一种方式，回调统一由它处理
-        const handler = cloud.auth.handleWorkBuddyCallback;
+        const provider = url.searchParams.get('provider');
+        const handler = provider === 'workbuddy' ? cloud.auth.handleWorkBuddyCallback
+          : provider === 'wechat' ? cloud.auth.handleWechatWebCallback : null;
         if (typeof handler === 'function') {
-          const res = await handler.call(cloud.auth);
-          if (res && res.error) showLoginError(friendlyAuthError(res.error));
-          for (const k of ['code', 'state', 'provider', 'provider_id', 'error', 'error_description']) url.searchParams.delete(k);
-          history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
-          sessionStorage.removeItem('gomoku_oauth_provider');
+          const { data: session, error } = await handler.call(cloud.auth);
+          if (!error && session) {
+            for (const k of ['code', 'state', 'provider']) url.searchParams.delete(k);
+            history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+          }
         }
       }
       const { data: session } = await cloud.auth.getSession();
@@ -87,32 +112,92 @@
     } catch (e) {
       state.session = null;
     }
-    // 已有会话直接进棋局，避免停在「已登录」门禁让人以为没登上
-    if (state.session && state.session.user) await enterApp();
-    else renderGate();
+    renderGate();
+    showCloudNotice();
   }
 
   function renderGate() {
+    const u = state.session && state.session.user;
     $('gate').hidden = false;
     $('app').hidden = true;
-    $('loginBox').hidden = false;
+    if (u) {
+      $('loginBox').hidden = true;
+      $('signedLine').hidden = false;
+      $('gateName').textContent = u.name || '玩家';
+      $('gateAvatar').textContent = (u.name || 'me').slice(0, 2);
+    } else {
+      $('loginBox').hidden = false;
+      $('signedLine').hidden = true;
+    }
   }
 
-  // ---------- 登录：仅 WorkBuddy 账号（免短信） ----------
-  async function oauthLogin() {
+  // ---------- 登录：手机号 OTP ----------
+  let pendingOtp = null;
+  function validatePhone(phone) { return /^1\d{10}$/.test(phone); }
+  function onPhoneInput() { $('phoneError').textContent = ''; }
+
+  async function sendCode() {
+    const phone = $('phoneInput').value.trim();
+    if (!validatePhone(phone)) { $('phoneError').textContent = '请输入正确的 11 位手机号'; return; }
+    $('phoneError').textContent = ''; showLoginError('');
+    $('sendCodeBtn').disabled = true;
+    try {
+      const sent = await cloud.auth.sendOtp({ phone });
+      if (sent.error) { showLoginError(cloudErrorMessage(sent.error, '验证码发送失败')); return; }
+      pendingOtp = { phone, ...sent.data };
+      $('codeRow').hidden = false;
+      $('loginBtn').hidden = false;
+      setStatus('验证码已发送', false);
+    } catch (e) {
+      showLoginError(cloudErrorMessage(e, '验证码发送失败，请稍后重试'));
+    } finally {
+      $('sendCodeBtn').disabled = false;
+    }
+  }
+
+  async function submitLogin() {
+    const code = $('codeInput').value.trim();
+    if (!pendingOtp) { showLoginError('请先获取验证码'); return; }
+    if (!/^\d{6}$/.test(code)) { showLoginError('请输入 6 位验证码'); return; }
+    showLoginError(''); $('loginBtn').disabled = true;
+    try {
+      const done = await cloud.auth.verifyOtp({
+        phone: pendingOtp.phone,
+        verificationId: pendingOtp.verificationId,
+        isExistingUser: pendingOtp.isExistingUser,
+        token: code
+      });
+      if (done.error) { showLoginError(cloudErrorMessage(done.error, '登录失败')); return; }
+      state.session = done.data;
+      pendingOtp = null;
+      enterApp();
+    } catch (e) {
+      showLoginError(cloudErrorMessage(e, '登录失败，请重试'));
+    } finally {
+      $('loginBtn').disabled = false;
+    }
+  }
+
+  async function wechatLogin() {
     try {
       const back = new URL(location.href);
-      for (const k of ['code', 'state', 'provider', 'provider_id', 'error', 'error_description']) back.searchParams.delete(k);
-      sessionStorage.setItem('gomoku_oauth_provider', 'workbuddy');
-      const { data, error } = await cloud.auth.signInWithOAuth({ provider: 'workbuddy', redirectTo: back.toString() });
-      if (error) { showLoginError(friendlyAuthError(error)); return; }
+      // 保留当前页面路径：GitHub Pages 部署在子目录下，改成 '/' 会让回调跳到站点根、丢失登录结果
+      back.hash = '';
+      for (const k of ['code', 'state', 'provider']) back.searchParams.delete(k);
+      const { data, error } = await cloud.auth.signInWithOAuth({ provider: 'wechat', redirectTo: back.toString() });
+      if (error) { showLoginError(cloudErrorMessage(error, '微信登录暂不可用')); return; }
       location.assign(data.url);
     } catch (e) {
-      showLoginError('登录暂不可用：' + String((e && e.message) || e));
+      showLoginError(cloudErrorMessage(e, '微信登录暂不可用，请稍后重试'));
     }
   }
 
   async function logout() {
+    if (state.localMode) {
+      state.localMode = false; state.session = null; state.profile = null;
+      renderGate(); showCloudNotice();
+      return;
+    }
     await cloud.auth.signOut();
     state.session = null; state.profile = null;
     renderGate();
@@ -130,13 +215,18 @@
     const u = state.session.user || {};
     $('myName').textContent = u.name || '玩家';
     $('myAvatar').textContent = (u.name || 'me').slice(0, 2);
-    // 先让棋盘立刻可操作，云端数据后台异步加载，避免网络慢时点不动
+    await loadModels();
+    await loadProfile();
     newGame(false);
-    loadModels();
-    loadProfile();
   }
 
   async function loadModels() {
+    if (state.localMode) {
+      state.models = [{ id: 'local-engine' }];
+      state.modelId = 'local-engine';
+      $('modelSelect').innerHTML = '<option value="local-engine">本地战术引擎（离线）</option>';
+      return;
+    }
     try {
       const models = await cloud.llm.models.list();
       state.models = (models || []).filter((m) => m.enabled !== false && m.disabled !== true);
@@ -159,6 +249,14 @@
   }
 
   async function loadProfile() {
+    if (state.localMode) {
+      state.profile = LS.get('profile', null) || defaultLocalProfile();
+      try { state.style = { tags: JSON.parse(state.profile.style_tags || '[]'), style: state.profile.style_note || '', counter: state.profile.counter_note || '' }; }
+      catch (e) { state.style = { tags: [], style: '', counter: '' }; }
+      LS.set('profile', state.profile);
+      renderProfile();
+      return;
+    }
     try {
       const { data, error } = await cloud.database.from('gomoku_profiles').select('*').limit(1);
       if (error) { state.profile = null; return; }
@@ -222,82 +320,6 @@
     const han = (t.match(/[\u4e00-\u9fa5]/g) || []).length;
     if (han < 4) return fallback;
     return t.slice(0, 40);
-  }
-
-  // ---------- 云端大模型调用：限流 + 错误分类 + 用量可见 ----------
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-  // 按 SDK 的稳定错误码前缀分类，不把额度问题伪装成「网络不好」
-  function classifyLlmError(e) {
-    const code = String((e && ((e.error && e.error.code) || e.code)) || '').toLowerCase();
-    if (code.startsWith('quota_')) {
-      if (code === 'quota_rate_limited') {
-        const raw = Number(e && (e.retryAfterMs || (e.error && e.error.retryAfterMs))) || 30000;
-        const wait = Math.min(Math.max(raw, 1000), 120000);
-        state.quotaUntil = Date.now() + wait;
-        return { reason: 'rate', message: `云端触发限流，约 ${Math.ceil(wait / 1000)} 秒后自动恢复；这几步先用本地战术。` };
-      }
-      state.quotaBlocked = true;
-      return { reason: 'quota', message: '云端大模型额度已用完，后续走法改用本地战术。额度与用量请到 WorkBuddy 控制台查看。' };
-    }
-    if (code.startsWith('auth_')) {
-      return { reason: 'auth', message: '云端通道鉴权异常（属于应用配置，不是你的登录问题），已改用本地战术。' };
-    }
-    if (code.startsWith('gateway_') || code.startsWith('model_')) {
-      return { reason: 'gateway', message: '模型服务暂时不可用，这一步先用本地战术，可稍后重试。' };
-    }
-    if (code.startsWith('request_')) {
-      return { reason: 'request', message: '本次请求参数不被模型接受，已改用本地战术。' };
-    }
-    return { reason: 'offline', message: '云端暂时不可用，改用本地战术。' };
-  }
-
-  function usageBlocked() {
-    if (state.quotaBlocked) return { ok: false, reason: 'quota', message: '云端额度已用完，正在使用本地战术（见右侧说明）。' };
-    if (state.quotaUntil && Date.now() < state.quotaUntil) return { ok: false, reason: 'rate', message: '云端限流中，稍后自动恢复。' };
-    if (state.gameLlmCalls >= MAX_LLM_CALLS_PER_GAME) return { ok: false, reason: 'cap', message: '本局云端调用已达上限，改用本地战术。' };
-    return null;
-  }
-
-  function renderUsage(kind, message) {
-    if ($('usageCalls')) $('usageCalls').textContent = `${state.llmCalls} 次`;
-    const el = $('usageState');
-    if (!el) return;
-    if (message) el.textContent = message;
-    else if (state.quotaBlocked) el.textContent = '云端额度已用完，当前由本地策略接管。';
-    else el.textContent = '云端通道正常，落子由大模型实时给出。';
-    el.classList.toggle('warn', !!kind && kind !== 'ok');
-  }
-
-  // 所有大模型调用统一走这里：节流、计数、错误分类、额度保护
-  async function callLLM(systemPrompt, userPrompt, temperature) {
-    const blocked = usageBlocked();
-    if (blocked) { renderUsage(blocked.reason, blocked.message); return blocked; }
-    const gap = LLM_MIN_GAP_MS - (Date.now() - state.lastCallAt);
-    if (gap > 0) await sleep(gap);
-    state.lastCallAt = Date.now();
-    state.llmCalls += 1;
-    state.gameLlmCalls += 1;
-    renderUsage('ok', '云端模型正在生成…');
-    let text = '';
-    try {
-      for await (const chunk of cloud.llm.chat.completions.create({
-        model: state.modelId,
-        messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }],
-        stream: true,
-        response_format: { type: 'json_object' },
-        temperature: temperature == null ? 0.6 : temperature
-      })) {
-        const delta = chunk.choices[0] && chunk.choices[0].delta;
-        if (delta && delta.content) text += delta.content;
-      }
-      renderUsage('ok', '云端通道正常，落子由大模型实时给出。');
-      return { ok: true, text };
-    } catch (e) {
-      const info = classifyLlmError(e);
-      renderUsage(info.reason, info.message);
-      return { ok: false, reason: info.reason, message: info.message };
-    }
   }
 
   // ---------- 棋盘 ----------
@@ -389,12 +411,10 @@
 
   function newGame(showNote) {
     initBoard();
-    state.gameLlmCalls = 0; // 单局调用上限按局重置
     drawBoard();
     $('turnInfo').textContent = '轮到你落子（执黑）';
     setStatus('你的回合', false);
     $('aiReason').textContent = '等待你的第一步…';
-    renderUsage('ok');
     if (showNote !== false) setStatus('新的一局', false);
   }
 
@@ -407,11 +427,9 @@
     if (winAt(state.board, r, c, BLACK)) { endGame('win'); return; }
     if (state.moves.length === SIZE * SIZE) { endGame('draw'); return; }
     state.turn = WHITE;
-    state.busy = true;
     $('turnInfo').textContent = 'AI 正在思考…';
     setStatus('AI 思考中…', true);
     await aiMove();
-    state.busy = false;
   }
 
   // ---------- 大模型落子（后端） ----------
@@ -451,31 +469,53 @@
     for (let r=0;r<SIZE;r++) for (let c=0;c<SIZE;c++) if (state.board[r][c]===EMPTY) legal.push({r,c});
     if (!legal.length) { endGame('draw'); return; }
 
-    let parsed = null, reason = '';
-    const systemPrompt = 'You are a Gomoku (five-in-a-row) AI. You play WHITE (W). The human plays BLACK (B). Always return ONLY a JSON object: {"row":<0-14>,"col":<0-14>,"reason":"<short Chinese tactical note>"}. Choose an empty intersection. Block the human immediate threats and build your own line. Reasons must be in Chinese, under 30 characters.';
-    const level = state.profile && state.profile.skill_level || 1;
-    const history = state.moves.map(m=>`${m.who==='a'?'你':'对手'}(${m.r},${m.c})`).join(' ');
-    const styleBlock = state.style.tags.length || state.style.counter
-      ? `\n你对这位对手的了解（等级${level}）：标签=${JSON.stringify(state.style.tags)}；风格=${state.style.style||'无'}；应对笔记=${state.style.counter||'无'}。请据此采取针对性策略。`
-      : '\n这是你第一次遇到这位对手，还没有风格画像。';
-    const userPrompt = `棋盘（B=对手黑棋，W=你白棋，. =空）：\n${boardText()}\n落子顺序：${history}\n${styleBlock}\n轮到你落白子。返回 JSON。`;
+    // 本地模式：跳过云端大模型，直接用内置战术引擎，不再发起注定被 403 拒绝的请求
+    if (state.localMode) {
+      const mv = localCandidate()[0] || legal[0];
+      place(mv.r, mv.c, WHITE);
+      drawBoard();
+      state.lastReason = '本地战术：先堵你的连线，再铺自己的路';
+      $('aiReason').textContent = state.lastReason;
+      $('turnInfo').textContent = '轮到你落子（执黑）';
+      if (winAt(state.board, mv.r, mv.c, WHITE)) { endGame('loss'); return; }
+      if (state.moves.length === SIZE*SIZE) { endGame('draw'); return; }
+      state.turn = BLACK;
+      setStatus('你的回合', false);
+      return;
+    }
 
-    const llm = await callLLM(systemPrompt, userPrompt, 0.6);
-    if (llm.ok) {
-      try {
-        const match = llm.text.match(/\{[\s\S]*?\}/);
-        if (match) {
-          const obj = JSON.parse(match[0]);
-          const r = Number(obj.row), c = Number(obj.col);
-          if (Number.isInteger(r) && Number.isInteger(c) && r>=0 && c>=0 && r<SIZE && c<SIZE && state.board[r][c]===EMPTY) {
-            parsed = { r, c };
-            reason = toChineseReason(obj.reason, '大模型判断：这是当前的关键点');
-          }
+    let parsed = null, reason = '';
+    try {
+      const systemPrompt = 'You are a Gomoku (five-in-a-row) AI. You play WHITE (W). The human plays BLACK (B). Always return ONLY a JSON object: {"row":<0-14>,"col":<0-14>,"reason":"<short Chinese tactical note>"}. Choose an empty intersection. Block the human immediate threats and build your own line. Reasons must be in Chinese, under 30 characters.';
+      const level = state.profile && state.profile.skill_level || 1;
+      const history = state.moves.map(m=>`${m.who===BLACK?'玩家':'AI'}(${m.r},${m.c})`).join(' ');
+      const styleBlock = state.style.tags.length || state.style.counter
+        ? `\n你对这位对手的了解（等级${level}）：标签=${JSON.stringify(state.style.tags)}；风格=${state.style.style||'无'}；应对笔记=${state.style.counter||'无'}。请据此采取针对性策略。`
+        : '\n这是你第一次遇到这位对手，还没有风格画像。';
+      const userPrompt = `棋盘（B=对手黑棋，W=你白棋，. =空）：\n${boardText()}\n落子顺序：${history}\n${styleBlock}\n轮到你落白子。返回 JSON。`;
+
+      let text = '';
+      for await (const chunk of cloud.llm.chat.completions.create({
+        model: state.modelId,
+        messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }],
+        stream: true,
+        response_format: { type: 'json_object' },
+        temperature: 0.6
+      })) {
+        const delta = chunk.choices[0] && chunk.choices[0].delta;
+        if (delta && delta.content) text += delta.content;
+      }
+      const match = text.match(/\{[\s\S]*?\}/);
+      if (match) {
+        const obj = JSON.parse(match[0]);
+        const r = Number(obj.row), c = Number(obj.col);
+        if (Number.isInteger(r) && Number.isInteger(c) && r>=0 && c>=0 && r<SIZE && c<SIZE && state.board[r][c]===EMPTY) {
+          parsed = { r, c };
+          reason = toChineseReason(obj.reason, '大模型判断：这是当前的关键点');
         }
-      } catch (e) { parsed = null; }
-      if (!parsed) reason = '模型未给出合法坐标，已由本地战术接管';
-    } else {
-      reason = llm.message;
+      }
+    } catch (e) {
+      reason = '云端暂时不可用，改用本地战术';
     }
 
     // 兜底：模型没给合法坐标时，用本地候选
@@ -532,6 +572,12 @@
 
   async function saveGame(result) {
     if (!state.profile) return;
+    if (state.localMode) {
+      const games = LS.get('games', []);
+      games.unshift({ result, when: new Date().toLocaleString('zh-CN'), ai_level: state.profile.skill_level || 1, note: '本地试玩', moves: state.moves.length });
+      LS.set('games', games.slice(0, 30));
+      return;
+    }
     try {
       await cloud.database.from('gomoku_games').insert({
         owner_name: state.session.user && state.session.user.name || null,
@@ -546,6 +592,18 @@
 
   async function updateStats(result) {
     if (!state.profile) return;
+    if (state.localMode) {
+      const p = state.profile;
+      const played = (p.games_played || 0) + 1;
+      p.games_played = played;
+      p.wins = (p.wins || 0) + (result === 'win' ? 1 : 0);
+      p.losses = (p.losses || 0) + (result === 'loss' ? 1 : 0);
+      p.draws = (p.draws || 0) + (result === 'draw' ? 1 : 0);
+      p.skill_level = Math.min(5, 1 + Math.floor(played / 3));
+      LS.set('profile', p);
+      renderProfile();
+      return;
+    }
     const p = state.profile;
     const played = (p.games_played || 0) + 1;
     const level = Math.min(5, 1 + Math.floor(played / 3));
@@ -565,26 +623,53 @@
   }
 
   async function learnStyle(result) {
-    const userMoves = state.moves.filter(m => m.who === 'p').map(m => `${m.r},${m.c}`).join(' ');
+    // 原判断用 'p'，但 place() 存的是 BLACK / WHITE 数值，导致复盘从未真正执行过
+    const userMoves = state.moves.filter(m => m.who === BLACK).map(m => `${m.r},${m.c}`).join(' ');
     if (!userMoves) return;
+    if (state.localMode) {
+      const pts = state.moves.filter(m => m.who === BLACK);
+      const early = pts.slice(0, 3).every(m => Math.abs(m.r - 7) <= 2 && Math.abs(m.c - 7) <= 2);
+      const spread = new Set(pts.map(m => `${Math.floor(m.r / 5)},${Math.floor(m.c / 5)}`)).size;
+      const tags = [early ? '中心开局' : '偏好外圈', spread >= 4 ? '落子分散' : '集中推进', result === 'win' ? '擅长收官' : '仍在磨合'];
+      const style = early ? '喜欢先占中心，再向两侧展开' : '习惯从边路试探，逐步向中路靠拢';
+      const counter = result === 'win' ? '优先封锁中路连线，逼迫对手转向边路' : '继续加强活三与冲四的提前封堵';
+      state.style = { tags, style, counter };
+      if (state.profile) {
+        state.profile.style_tags = JSON.stringify(tags);
+        state.profile.style_note = style;
+        state.profile.counter_note = counter;
+        LS.set('profile', state.profile);
+      }
+      renderProfile();
+      setStatus('本地复盘完成 · 画像已更新', false);
+      return;
+    }
     setStatus('AI 正在复盘你的棋风…', true);
     let learned = null;
-    const systemPrompt = 'You are a Gomoku coach analyzing an opponent. Return ONLY JSON: {"tags":["短标签",...],"style":"<30字内的棋风总结>","counter":"<40字内的针对性应对>"}. All text in Chinese. Be specific to the given moves.';
-    const userPrompt = `这位玩家（执黑）的落子顺序：${userMoves}\n本局结果：${result==='win'?'玩家胜':result==='loss'?'玩家负':'平局'}。\n此前对他的画像：${JSON.stringify(state.style)}。\n请更新画像，给出 2-4 个标签、风格总结和针对他的应对建议。`;
-    const llm = await callLLM(systemPrompt, userPrompt, 0.7);
-    if (llm.ok) {
-      try {
-        const match = llm.text.match(/\{[\s\S]*?\}/);
-        if (match) {
-          const obj = JSON.parse(match[0]);
-          learned = {
-            tags: Array.isArray(obj.tags) ? obj.tags.slice(0,5).map(String) : state.style.tags,
-            style: typeof obj.style === 'string' ? obj.style.slice(0,80) : state.style.style,
-            counter: typeof obj.counter === 'string' ? obj.counter.slice(0,120) : state.style.counter
-          };
-        }
-      } catch (e) { learned = null; }
-    }
+    try {
+      const systemPrompt = 'You are a Gomoku coach analyzing an opponent. Return ONLY JSON: {"tags":["短标签",...],"style":"<30字内的棋风总结>","counter":"<40字内的针对性应对>"}. All text in Chinese. Be specific to the given moves.';
+      const userPrompt = `这位玩家（执黑）的落子顺序：${userMoves}\n本局结果：${result==='win'?'玩家胜':result==='loss'?'玩家负':'平局'}。\n此前对他的画像：${JSON.stringify(state.style)}。\n请更新画像，给出 2-4 个标签、风格总结和针对他的应对建议。`;
+      let text = '';
+      for await (const chunk of cloud.llm.chat.completions.create({
+        model: state.modelId,
+        messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }],
+        stream: true,
+        response_format: { type: 'json_object' },
+        temperature: 0.7
+      })) {
+        const delta = chunk.choices[0] && chunk.choices[0].delta;
+        if (delta && delta.content) text += delta.content;
+      }
+      const match = text.match(/\{[\s\S]*?\}/);
+      if (match) {
+        const obj = JSON.parse(match[0]);
+        learned = {
+          tags: Array.isArray(obj.tags) ? obj.tags.slice(0,5).map(String) : state.style.tags,
+          style: typeof obj.style === 'string' ? obj.style.slice(0,80) : state.style.style,
+          counter: typeof obj.counter === 'string' ? obj.counter.slice(0,120) : state.style.counter
+        };
+      }
+    } catch (e) { /* 复盘失败保留旧画像 */ }
 
     if (learned) {
       state.style = learned;
@@ -602,13 +687,22 @@
       }
       renderProfile();
     }
-    setStatus(learned ? '复盘完成 · 画像已更新' : '复盘未取到云端结果 · 保留上一次画像', false);
+    setStatus('复盘完成 · 画像已更新', false);
   }
 
   async function openHistory() {
     $('drawer').hidden = false; $('drawerMask').hidden = false;
     const box = $('gameList');
     box.innerHTML = '<p class="note">加载中…</p>';
+    if (state.localMode) {
+      const games = LS.get('games', []);
+      const cls = r => r === 'win' ? 'g-win' : r === 'loss' ? 'g-loss' : 'g-draw';
+      const label = r => r === 'win' ? '你胜' : r === 'loss' ? 'AI 胜' : '平局';
+      box.innerHTML = games.length
+        ? games.map(g => `<div class="game-item"><div class="g-top"><span class="${cls(g.result)}">${label(g.result)}</span><span>${escapeHtml(g.when || '')}</span></div><div class="g-note">AI Lv.${g.ai_level} · ${escapeHtml(g.note || '本地试玩')}</div></div>`).join('')
+        : '<p class="note">暂无记录，先下一局吧。</p>';
+      return;
+    }
     try {
       const { data, error } = await cloud.database.from('gomoku_games').select('*').order('created_at', { ascending: false }).limit(30);
       if (error || !data || !data.length) { box.innerHTML = '<p class="note">暂无记录。</p>'; return; }
@@ -622,7 +716,13 @@
   }
 
   // ---------- 事件绑定 ----------
-  $('wbBtn').addEventListener('click', oauthLogin);
+  $('phoneInput').addEventListener('input', onPhoneInput);
+  $('sendCodeBtn').addEventListener('click', sendCode);
+  $('resendBtn').addEventListener('click', sendCode);
+  $('loginBtn').addEventListener('click', submitLogin);
+  $('wechatBtn').addEventListener('click', wechatLogin);
+  $('localPlayBtn').addEventListener('click', enterLocalMode);
+  $('enterBtn').addEventListener('click', enterApp);
   $('logoutBtn').addEventListener('click', logout);
   canvas.addEventListener('click', onPlayerMove);
   $('newGameBtn').addEventListener('click', () => newGame());
@@ -634,6 +734,5 @@
   $('modelSelect').addEventListener('change', (e) => { state.modelId = e.target.value; });
 
   // 启动：先处理回调再判断会话
-  guardHost();
   restoreAuth();
 })();

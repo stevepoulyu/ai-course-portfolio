@@ -1,7 +1,8 @@
 /* 下棋 2.0 · 会学习的五子棋 AI：深色棋室 + 霓虹点缀，独立于像素风 */
-* { box-sizing: border-box; }
-/* 必须全局兜底：下面若干组件写了 display，会覆盖 hidden 属性的 UA 样式，导致隐藏层盖住棋盘 */
+/* 必须放在最前：.win-overlay 等组件自带 display，会覆盖 hidden 属性的 display:none，
+   导致终局遮罩一直盖在棋盘上、点击全部被吃掉。 */
 [hidden] { display: none !important; }
+* { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
@@ -30,7 +31,6 @@ button { font-family: inherit; }
 .btn-primary { background: #ff4f8b; border-color: #ffb7d2; color: #fff; }
 .btn-ghost { border-color: #4a5b93; background: transparent; color: #9fb3d9; }
 .btn-wechat { background: #1fbf6f; border-color: #a6f2c9; color: #06210f; width: 100%; }
-.btn-wb { background: #4a7cff; border-color: #a9c4ff; color: #06122e; width: 100%; margin-top: 8px; }
 .link-btn { background: none; border: 0; color: #5ce8ff; cursor: pointer; font-size: 12px; text-decoration: underline; }
 input, select {
   font-family: inherit; font-size: 14px; color: #fff;
@@ -63,7 +63,8 @@ label { display: grid; gap: 6px; color: #9fb3d9; font-size: 12px; text-align: le
 .divider { display: flex; align-items: center; gap: 10px; color: #5e74a8; font-size: 11px; margin: 2px 0; }
 .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #2a3a6b; }
 .gate-hint { color: #6d81ad; font-size: 10px; text-align: center; margin: 4px 0 0; }
-.gate-note { color: #9fb3d9; font-size: 12px; margin: 0 0 16px; text-align: center; }
+.gate-notice { margin-top: 10px; padding: 10px 12px; border: 1px solid #4a5b93; border-radius: 8px; background: rgba(92,232,255,.08); color: #b9c8e8; font-size: 11px; line-height: 1.7; }
+.gate-notice b { color: #5ce8ff; }
 .signed-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding-top: 18px; border-top: 2px dashed #2a3a6b; font-size: 13px; }
 .signed-line .btn { margin-left: auto; }
 .avatar {
@@ -118,15 +119,6 @@ label { display: grid; gap: 6px; color: #9fb3d9; font-size: 12px; text-align: le
 .note { color: #b9c8e8; font-size: 12px; margin: 0; line-height: 1.8; }
 .model-line { margin-top: 10px; font-size: 11px; color: #7f94bd; display: flex; align-items: center; gap: 8px; }
 .model-line select { flex: 1; min-width: 0; padding: 6px 8px; font-size: 11px; }
-/* 使用与额度说明 */
-.usage-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; margin-bottom: 8px; border: 2px solid #263568; border-radius: 5px; background: #0a1230; font-size: 11px; color: #9fb3d9; }
-.usage-row b { color: #ffd85a; font-size: 13px; }
-.usage-state.warn { color: #ff8eae; }
-.usage-list { margin: 10px 0 0; padding-left: 18px; color: #9fb3d9; font-size: 11px; line-height: 1.85; }
-.usage-list li { margin-bottom: 4px; }
-.gate-usage { margin: 16px 0 0; padding-top: 12px; border-top: 2px dashed #2a3a6b; color: #6d81ad; font-size: 10px; text-align: center; line-height: 1.7; }
-.host-warning { margin: 14px 0 0; padding: 10px 12px; border: 2px solid #ffd85a; border-radius: 6px; background: rgba(255,216,90,.1); color: #ffd85a; font-size: 11px; line-height: 1.7; }
-.host-warning a { color: #5ce8ff; font-weight: bold; }
 
 /* 对局记录抽屉 */
 .drawer-mask { position: fixed; inset: 0; z-index: 40; background: rgba(4,6,20,.65); }

@@ -1,0 +1,202 @@
+/* ===========================================================
+   深色模式 · Hector 全站
+   作用范围：所有以 styles.css 为基底的浅色页面。
+   切换状态由 theme.js 写在 <html data-theme="dark|light"> 上。
+   本文件必须在页面其它 CSS 之后加载，才能稳定覆盖。
+   =========================================================== */
+
+/* ---------- 1. 语义变量（覆盖 styles.css / hector-review.css） ---------- */
+html.theme-dark {
+  --ink: #e4eaf9;
+  --ink-light: #a6b3d0;
+  --accent: #aeb9ef;
+  --line: rgba(166, 183, 222, .26);
+
+  --hr-card: rgba(31, 39, 63, .82);
+  --hr-shadow: 0 18px 44px -26px rgba(0, 0, 0, .85);
+
+  --surface: rgba(31, 39, 63, .82);        /* 常规卡片 / 输入框 */
+  --surface-2: rgba(47, 57, 90, .94);      /* hover / 选中 */
+  --surface-solid: #1a2136;                /* 弹层实底 */
+  --page-bg: #0d1220;
+  color-scheme: dark;
+}
+
+/* ---------- 2. 页面底层与背景光斑 ---------- */
+html.theme-dark body { background: var(--page-bg); }
+html.theme-dark .bg-layer {
+  background: linear-gradient(140deg, #0f1527, #191b2e 50%, #0f1f22);
+}
+html.theme-dark .blob { opacity: .3; }
+html.theme-dark .blob-1 { background: radial-gradient(circle, #3b4b9e, transparent 70%); }
+html.theme-dark .blob-2 { background: radial-gradient(circle, #8b3e6c, transparent 70%); }
+html.theme-dark .blob-3 { background: radial-gradient(circle, #2c6d6b, transparent 70%); }
+html.theme-dark .blob-4 { background: radial-gradient(circle, #5c409e, transparent 70%); }
+html.theme-dark .bg-noise { opacity: .1; mix-blend-mode: screen; }
+html.theme-dark .cursor-glow {
+  background: radial-gradient(circle, rgba(150, 175, 255, .16), rgba(90, 110, 200, .07) 42%, transparent 68%);
+}
+html.theme-dark .under::after { background: rgba(174, 185, 239, .22); }
+html.theme-dark .feedback-form input::placeholder,
+html.theme-dark .feedback-form textarea::placeholder { color: #6f7e9e; }
+
+/* 移动端展开菜单：只在同样的断点内覆盖，避免桌面端凭空多出背景 */
+@media (max-width: 760px) {
+  html.theme-dark .nav-links {
+    background: rgba(20, 26, 44, .96);
+    box-shadow: 0 16px 40px -22px rgba(0, 0, 0, .8);
+  }
+}
+
+/* ---------- 3. 浅色卡片 / 控件统一反色 ---------- */
+html.theme-dark :is(
+  .artist-tags span, .playlist-btn, .sound-toggle, .wcard, .wcard-tags span,
+  .modal-close, .tag-btn,
+  .project-card, .companion, .companion-note, .keyboard-hint kbd,
+  .visual-tabs, .maze-reset, .maze-controls select,
+  .story-note,
+  .note, .player-shell, .player-frame, .track-search, .track-item,
+  .full-playlist-btn,
+  .ml-lab-tab, .ml-lab-panel, .ml-canvas-caption, .ml-btn, .ml-metric, .ml-error-chart,
+  .museum-case-tab, .museum-card, .museum-mini-btn, .museum-choice,
+  .prompt-compare > div, .coach-btn, .coach-message.ai, .coach-input-row input,
+  .homework-subject, .homework-problem, .homework-workbench, .scan-corners,
+  .hr-btn, .hr-tab, .hr-panel, .hr-card, .hr-mini,
+  .hr-input, .hr-textarea, .hr-select, .hr-eb, .hr-eb-ops button,
+  .hr-sheet-close, .hr-cover-tag
+) {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+/* hover / 选中态：给一点更亮的反馈 */
+html.theme-dark :is(
+  .sound-toggle:hover, .sound-toggle.on, .playlist-btn:hover,
+  .companion:hover, .companion.speaking, .project-card:hover,
+  .track-item:hover,
+  .ml-btn:hover:not(:disabled),
+  .museum-case-tab:hover, .museum-mini-btn:hover,
+  .museum-choice:hover:not(:disabled), .coach-btn:hover:not(:disabled),
+  .homework-problem:hover,
+  .hr-btn:hover, .hr-sheet-close:hover, .hr-mini:hover,
+  .hr-toolbar button:hover, .hr-eb-ops button:hover
+) {
+  background: var(--surface-2);
+  border-color: var(--accent);
+}
+
+/* 主按钮 / 选中标签：原本是「深底白字」，暗色下要翻成「亮底深字」才看得见 */
+html.theme-dark :is(
+  .hr-btn-primary, .homework-run, .ml-btn.primary,
+  .homework-subject[aria-selected="true"],
+  .ml-lab-tab[aria-selected="true"],
+  .visual-tabs button[aria-selected="true"],
+  .museum-case-tab[aria-selected="true"],
+  .homework-problem[aria-selected="true"],
+  .hr-tab.active
+) {
+  background: var(--accent);
+  color: #10162a;
+  border-color: var(--accent);
+}
+html.theme-dark .hr-btn-primary:hover { background: #c6cff8; color: #10162a; }
+html.theme-dark .homework-run:hover,
+html.theme-dark .ml-btn.primary:hover { filter: brightness(1.08); }
+
+/* 选中的子板块是亮底，内部文字有各自的显式颜色，需要单独压回深色 */
+html.theme-dark .hr-tab.active .hr-tab-name,
+html.theme-dark .hr-tab.active .hr-tab-en,
+html.theme-dark .hr-tab.active .hr-tab-num { color: #1b2440; }
+html.theme-dark .hr-tab.active .hr-tab-ico { background: rgba(27, 36, 64, .16); }
+
+/* 第三方嵌入播放器无法改内部配色，整体轻微降亮以减少白色刺眼 */
+html.theme-dark .player-frame iframe { filter: brightness(.86) saturate(.94); }
+
+/* ---------- 4. 渐变 / 装饰性浅底单独处理 ---------- */
+html.theme-dark .theme-music {
+  background: linear-gradient(130deg, #241a2e 0%, #1b1c30 50%, #142426 100%);
+}
+html.theme-dark .theme-agent,
+html.theme-dark .theme-ml,
+html.theme-dark .theme-game {
+  background: linear-gradient(140deg, #171d33, #1c2038 55%, #14232a);
+}
+html.theme-dark .theme-music .col-inner::before,
+html.theme-dark .proj-screen .proj-inner::before {
+  background: radial-gradient(ellipse at center, rgba(120, 140, 200, .14), transparent 70%);
+}
+html.theme-dark .project-card-shade {
+  background: linear-gradient(180deg, rgba(20, 26, 44, .05), rgba(20, 26, 44, .35) 46%, rgba(20, 26, 44, .78) 100%);
+}
+html.theme-dark .game-disc::before {
+  background: linear-gradient(115deg, rgba(255, 255, 255, .07) 0%, transparent 35%, transparent 70%, rgba(255, 255, 255, .05) 100%);
+}
+html.theme-dark .track-item.active {
+  background: linear-gradient(100deg, rgba(72, 60, 122, .78), rgba(35, 44, 74, .88));
+  border-color: rgba(174, 185, 239, .5);
+}
+html.theme-dark .hr-cover { background: #232b45; }
+html.theme-dark .hr-cover-fallback {
+  background: linear-gradient(135deg, #3a487e, #5b3f66 55%, #2c5a53);
+}
+html.theme-dark .hr-cover-ai {
+  filter: hue-rotate(var(--hue, 0deg)) saturate(1.05) brightness(.86);
+}
+html.theme-dark .hr-sheet { background: var(--surface-solid); color: var(--ink); }
+html.theme-dark .hr-overlay { background: rgba(5, 8, 18, .72); }
+html.theme-dark .pixel-cloud,
+html.theme-dark .game-wall { opacity: .3; }
+html.theme-dark .modal-panel::-webkit-scrollbar-thumb {
+  background: rgba(166, 183, 222, .38);
+}
+html.theme-dark .modal-close { background: var(--surface-2); color: var(--ink); }
+
+/* 代码块本来就是深底浅字，保持不变；只把滚动条与选中态调柔 */
+html.theme-dark ::selection { background: rgba(174, 185, 239, .32); }
+
+/* ---------- 5. 切换按钮 ---------- */
+.theme-toggle {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 150;                 /* 低于全屏阅读器 overlay(300)，高于导航(100) */
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .84);
+  color: var(--ink);
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px -12px rgba(50, 65, 110, .55);
+  transition: transform .25s ease, box-shadow .25s ease, background .25s ease, color .25s ease;
+}
+.theme-toggle:hover {
+  transform: translateY(-3px) rotate(-12deg);
+  box-shadow: 0 16px 34px -12px rgba(50, 65, 110, .7);
+}
+.theme-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+html.theme-dark .theme-toggle {
+  background: rgba(38, 47, 74, .92);
+  color: #f0f4ff;
+  border-color: rgba(166, 183, 222, .32);
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, .8);
+}
+html.theme-dark .theme-toggle:hover {
+  box-shadow: 0 16px 34px -12px rgba(0, 0, 0, .9);
+}
+
+@media (max-width: 600px) {
+  .theme-toggle { right: 14px; bottom: 14px; width: 42px; height: 42px; font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle { transition: none; }
+  .theme-toggle:hover { transform: none; }
+}

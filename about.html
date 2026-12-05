@@ -6,6 +6,22 @@
   <title>深入了解 · Hector</title>
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="about.css" />
+  <script>
+    /* 主题引导：在 CSS 渲染前定好深浅，避免刷新闪白 */
+    (function () {
+      try {
+        var k = 'hector_theme_v1', s = localStorage.getItem(k);
+        var d = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var t = (s === 'dark' || s === 'light') ? s : (d ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.classList.toggle('theme-dark', t === 'dark');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+        document.documentElement.classList.remove('theme-dark');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="theme.css" />
 </head>
 <body>
   <div class="bg-layer" aria-hidden="true">
@@ -243,5 +259,6 @@
 
   <footer class="site-footer"><p>© <span id="year"></span> Hector · 图片素材来自 Wikimedia Commons</p></footer>
   <script src="about.js"></script>
+  <script src="theme.js"></script>
 </body>
 </html>
