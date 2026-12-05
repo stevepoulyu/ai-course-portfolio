@@ -8,10 +8,10 @@
  * ============================================================ */
 window.HECTOR_REVIEW_CATEGORIES = [
   { id: 'hban',    name: 'H瓣',            en: 'H · BAN',   icon: '🎬', desc: '电影、导演与银幕的观后感', hue: 275 },
-  { id: 'fork',    name: 'Hector Fork',    en: 'FORK',      icon: '🍴', desc: '专辑、单曲与现场的乐评',       hue: 200 },
+  { id: 'fork',    name: 'Hector Fork',    en: 'FORK',      icon: '🎵', desc: '专辑、单曲与现场的乐评',       hue: 200 },
   { id: 'hgn',     name: 'HGN',            en: 'H · G · N', icon: '🎮', desc: '游戏评测与通关手记',       hue: 145 },
   { id: 'wrestle', name: 'Hector wrestle', en: 'WRESTLE',   icon: '🤼', desc: '摔角比赛、选手与名场面',   hue: 15  },
-  { id: 'heclab',  name: 'HECLAB',          en: 'HEC · LAB', icon: '🧪', desc: '数码产品、设备与新玩具的上手体验', hue: 90 }
+  { id: 'heclab',  name: 'HECLAB',          en: 'HEC · LAB', icon: '📱', desc: '数码产品、设备与新玩具的上手体验', hue: 90 }
 ];
 
 window.HECTOR_REVIEW_DATA = [];
