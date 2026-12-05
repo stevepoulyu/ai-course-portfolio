@@ -7,7 +7,7 @@
  * 线上访客就能看到文章；本地写的内容默认只存在当前浏览器。
  * ============================================================ */
 window.HECTOR_REVIEW_CATEGORIES = [
-  { id: 'hban',    name: 'H瓣',            en: 'H · BAN',   icon: '🎬', desc: '书、影、音的观后感与碎碎念', hue: 275 },
+  { id: 'hban',    name: 'H瓣',            en: 'H · BAN',   icon: '🎬', desc: '电影、导演与银幕的观后感', hue: 275 },
   { id: 'fork',    name: 'Hector Fork',    en: 'FORK',      icon: '🍴', desc: '专辑、单曲与现场的乐评',       hue: 200 },
   { id: 'hgn',     name: 'HGN',            en: 'H · G · N', icon: '🎮', desc: '游戏评测与通关手记',       hue: 145 },
   { id: 'wrestle', name: 'Hector wrestle', en: 'WRESTLE',   icon: '🤼', desc: '摔角比赛、选手与名场面',   hue: 15  },
