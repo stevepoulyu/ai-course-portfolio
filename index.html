@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Hector 的个人主页" />
   <title>HI, I'M HECTOR</title>
+  <link rel="icon" href="data:," />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="ai-game-pixel.css" />
   <link rel="stylesheet" href="hector-review.css" />
@@ -157,36 +158,25 @@
       </div>
     </section>
 
-    <!-- ===== 第 5 屏：Hector评 ===== -->
+    <!-- ===== 第 5 屏：Hector评（全屏入口 · 文章统一在线上云端版） ===== -->
     <section class="screen hr-screen" id="hector-review">
-      <div class="screen-inner hr-inner">
-        <div class="page-tag">04 / Hector评</div>
-        <div class="hr-head">
-          <div>
-            <h2>写点<span class="under">自己的看法</span> ✍️</h2>
-            <p class="lead">电影，音乐，游戏，摔角和数码五个角落，分享我的评论和随笔。</p>
-            <a class="hr-online-entry" href="https://hector-review.app.workbuddy.host/?sharecode=LQTKC6ZJBG" target="_blank" rel="noopener noreferrer" aria-label="打开 Hector评 线上版（新标签页）">
-              <span class="hr-online-dot" aria-hidden="true"></span>
-              <span>☁ 打开线上版<span class="hr-online-sub"> · 新文章实时更新</span></span>
-              <span class="hr-online-arrow" aria-hidden="true">↗</span>
-            </a>
-          </div>
-          <div class="hr-tools" id="hrTools"></div>
+      <div class="screen-inner hr-portal">
+        <div class="hr-portal-tag">04 / Hector评</div>
+        <div class="hr-portal-mark" aria-hidden="true">✍️</div>
+        <h2 class="hr-portal-title">写点<span class="under">自己的看法</span></h2>
+        <p class="hr-portal-lead">电影，音乐，游戏，摔角和数码五个角落，分享我的评论和随笔。</p>
+
+        <div class="hr-portal-corners" aria-label="五个角落">
+          <span>🎬 电影</span><span>🎵 音乐</span><span>🎮 游戏</span><span>🤼 摔角</span><span>📱 数码</span>
         </div>
 
-        <div class="hr-tabs" id="hrTabs" role="tablist" aria-label="Hector评 子板块"></div>
+        <a class="hr-portal-cta" href="https://hector-review.app.workbuddy.host/?sharecode=LQTKC6ZJBG" target="_blank" rel="noopener noreferrer" aria-label="进入 Hector评 线上版（新标签页）">
+          <span class="hr-portal-cta-ico" aria-hidden="true">☁</span>
+          <span class="hr-portal-cta-main">进入 Hector评 线上版</span>
+          <span class="hr-portal-cta-arrow" aria-hidden="true">↗</span>
+        </a>
 
-        <div class="hr-panel">
-          <div class="hr-panel-head">
-            <div>
-              <div class="hr-panel-title" id="hrPanelTitle"></div>
-              <div class="hr-panel-desc" id="hrPanelDesc"></div>
-            </div>
-            <span class="hr-count" id="hrCount"></span>
-          </div>
-          <div class="hr-grid" id="hrGrid"></div>
-        </div>
-        <p class="hr-note" id="hrNote"></p>
+        <p class="hr-portal-status"><span class="hr-portal-dot" aria-hidden="true"></span> 文章与最新评论都在这里实时更新</p>
       </div>
     </section>
 
@@ -221,8 +211,6 @@
   <script src="projects-data.js"></script>
   <script src="script.js"></script>
   <script src="ai-game-pixel.js"></script>
-  <script src="hector-review-data.js"></script>
-  <script src="hector-review.js"></script>
   <script src="theme.js"></script>
 </body>
 </html>
