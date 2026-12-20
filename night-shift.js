@@ -125,7 +125,29 @@
   }
 
   /* ---------- 渲染 ---------- */
-  function renderClock() { $('nsClock').textContent = fmtTime(S.timeMin); }
+  function renderClock() {
+    $('nsClock').textContent = fmtTime(S.timeMin);
+    const game = $('nsGame');
+    if (game) {
+      const t = S.timeMin;
+      game.dataset.phase = t >= 300 ? 'dawn' : t >= 240 ? 'late' : t >= 120 ? 'mid' : 'night';
+      game.classList.toggle('low-sanity', S.sanity <= 30);
+    }
+  }
+
+  function sceneFlash() {
+    const mon = $('nsMonitor');
+    if (!mon) return;
+    mon.classList.remove('shift');
+    void mon.offsetWidth;
+    mon.classList.add('shift');
+    setTimeout(() => mon.classList.remove('shift'), 620);
+    const f = $('nsFlicker');
+    if (f) {
+      f.classList.add('on');
+      setTimeout(() => f.classList.remove('on'), 1100);
+    }
+  }
 
   function meterRow(name, key, val, cls) {
     const low = key !== 'door' && val <= 30;
@@ -195,12 +217,20 @@
 
     const fig = $('nsFigure');
     fig.setAttribute('opacity', n.cam ? '1' : '0');
+    fig.setAttribute('data-type', n.cam || '');
     if (n.cam) {
-      const scale = n.cam === 'crowd' ? 1.25 : 1;
-      fig.setAttribute('transform', 'translate(200 150) scale(' + scale + ') translate(-200 -150)');
+      const scale = n.cam === 'crowd' ? 1.12 : 1;
+      fig.setAttribute('transform', 'translate(800 656) scale(' + scale + ') translate(-800 -656) translate(0 -140)');
+    } else {
+      fig.removeAttribute('transform');
     }
     $('nsCamLabel').textContent = n.camLabel || 'CAM 01 · 正门';
     $('nsCamHint').textContent = n.camHint || '通过监控确认门外来访者，再决定是否回应。';
+
+    const txt = $('nsText');
+    txt.style.animation = 'none';
+    void txt.offsetWidth;
+    txt.style.animation = '';
 
     const box = $('nsOptions');
     box.innerHTML = '';
@@ -268,6 +298,7 @@
     const e = timeline[S.evIndex];
     S.timeMin = e.t;
     renderClock();
+    sceneFlash();
     passive();
     if (S.ended) return;
     S.node = e.build();
@@ -903,6 +934,8 @@
     S.ended = true;
     const e = ENDINGS[key] || ENDINGS.A;
     S.ending = key;
+    $('nsGame').classList.add('ending');
+    sceneFlash();
     $('nsOptions').innerHTML = '';
     log('结局：' + e.title, key === 'C' || key === 'E');
     openModal(
@@ -949,7 +982,7 @@
 
   function introNode() {
     return node('系统', 'system', '00:00 · 值班开始',
-      '你是夜班值班员林夜。今晚 00:00 到 06:00，守住这里。\n规则贴在收银台后方——先去读一遍，再决定怎么应对每一个来访者。\n（右侧「调查」里有规则墙、监控、储物柜等，随时可用。）',
+      '你是夜班值班员林夜。今晚 00:00 到 06:00，守住这里。\n规则贴在收银台后方——先去读一遍，再决定怎么应对每一个来访者。\n（画面上的「调查」面板里有规则墙、监控、储物柜等，随时可用。）',
       [
         { label: '先读一遍值班规则。', kind: 'probe', effect: () => { log('开场：阅读值班规则'); }, to: () => {
           inspectRules();
@@ -978,6 +1011,7 @@
       phoneAsk: 0, node: null
     };
     timeline = buildTimeline();
+    $('nsGame').classList.remove('ending');
     log('00:00 值班开始。你是林夜。');
     renderClock(); renderMeters(); renderItems(); renderNotes(); renderLog(); renderInspect();
     S.node = timeline[0].build();
@@ -989,6 +1023,17 @@
   $('nsRestart').addEventListener('click', () => {
     if (S && !S.ended && !window.confirm('确定要放弃当前进度，重新开始一夜吗？')) return;
     newGame();
+  });
+
+  document.querySelectorAll('.ns-mobile-tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const panel = btn.dataset.panel === 'left' ? $('nsHudLeft') : $('nsHudRight');
+      const willOpen = !panel.classList.contains('open');
+      $('nsHudLeft').classList.remove('open');
+      $('nsHudRight').classList.remove('open');
+      document.querySelectorAll('.ns-mobile-tabs button').forEach(b => b.classList.remove('active'));
+      if (willOpen) { panel.classList.add('open'); btn.classList.add('active'); }
+    });
   });
 
   $('nsInspect').addEventListener('click', e => {
