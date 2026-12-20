@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="ai-game-pixel.css" />
   <link rel="stylesheet" href="hector-review.css" />
+  <link rel="stylesheet" href="night-shift-section.css" />
   <script>
     /* 主题引导：在 CSS 渲染前定好深浅，避免刷新闪白 */
     (function () {
@@ -48,7 +49,6 @@
         <a href="#projects" data-nav>我的项目</a>
         <a href="#ai-game" data-nav>AI 游戏</a>
         <a href="#hector-review" data-nav>Hector评</a>
-        <a href="night-shift-cover.html">🌙 深夜值班</a>
         <a href="#feedback" data-nav>留言反馈</a>
       </div>
       <button class="nav-toggle" id="navToggle" aria-label="打开菜单" aria-expanded="false">
@@ -159,7 +159,113 @@
       </div>
     </section>
 
-    <!-- ===== 第 5 屏：Hector评（全屏入口 · 文章统一在线上云端版） ===== -->
+    <!-- ===== 第 5 屏：深夜值班（独立封面板块 · 点击进入游戏） ===== -->
+    <section class="screen ns-section" id="night-shift">
+      <div class="ns-grain" aria-hidden="true"></div>
+      <div class="ns-scanlines" aria-hidden="true"></div>
+
+      <div class="ns-inner">
+        <div class="ns-copy">
+          <div class="ns-kicker"><span class="ns-kicker-line"></span> 规则怪谈 · 互动小说</div>
+          <h2 class="ns-title">
+            <span class="ns-title-cn">深夜值班</span>
+            <span class="ns-title-sep">:</span>
+            <span class="ns-title-cn ns-title-red">请勿回应</span>
+          </h2>
+          <div class="ns-en">NIGHT SHIFT <span>/</span> DO NOT RESPOND</div>
+          <p class="ns-lead">凌晨 00:00 到 06:00，守住这家便利店。</p>
+          <p class="ns-desc">观察监控、判断来者、审慎作答。规则贴在墙上，但有些规则会自己改写。<br />记住最重要的一条——<b>无论门外是谁，不要回应。</b></p>
+
+          <div class="ns-tags">
+            <span>🎭 对话抉择</span><span>📋 规则解析</span><span>🕕 6 小时值守</span><span>🌀 多重结局</span>
+          </div>
+
+          <a class="ns-cta" href="night-shift.html" aria-label="进入游戏：深夜值班，请勿回应">
+            <span class="ns-cta-ico" aria-hidden="true">▶</span>
+            <span class="ns-cta-main">进入值班室</span>
+            <span class="ns-cta-arrow" aria-hidden="true">→</span>
+          </a>
+          <p class="ns-cta-hint">键盘 1–9 选择 · Esc 关闭面板 · 建议戴上耳机</p>
+        </div>
+
+        <div class="ns-visual" aria-hidden="true">
+          <div class="ns-monitor">
+            <div class="ns-monitor-top">
+              <span class="ns-monitor-label">CAM 01 · 便利店正门</span>
+              <span class="ns-monitor-rec"><i></i> REC</span>
+            </div>
+            <div class="ns-monitor-screen">
+              <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="nsWall2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1a15"/><stop offset="1" stop-color="#050b08"/></linearGradient>
+                  <linearGradient id="nsGlass2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12251e"/><stop offset="1" stop-color="#0a1712"/></linearGradient>
+                  <linearGradient id="nsOut2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08131b"/><stop offset="1" stop-color="#050d11"/></linearGradient>
+                  <radialGradient id="nsLamp2" cx="50%" cy="0%" r="90%"><stop offset="0" stop-color="#d8f2c8" stop-opacity=".24"/><stop offset="1" stop-color="#d8f2c8" stop-opacity="0"/></radialGradient>
+                  <clipPath id="nsDoorClip2"><rect x="138" y="52" width="124" height="140"/></clipPath>
+                </defs>
+                <rect width="400" height="250" fill="url(#nsWall2)"/>
+                <ellipse cx="200" cy="20" rx="180" ry="90" fill="url(#nsLamp2)"/>
+                <rect x="170" y="10" width="60" height="6" rx="2" fill="#dfeecf" opacity=".6" class="ns-lamp"/>
+                <rect x="130" y="46" width="140" height="150" fill="#0a1510" stroke="#345a47" stroke-width="4"/>
+                <rect x="138" y="52" width="124" height="140" fill="url(#nsOut2)"/>
+                <g clip-path="url(#nsDoorClip2)">
+                  <circle cx="222" cy="80" r="26" fill="#bcd8c0" opacity=".08"/>
+                  <rect x="216" y="94" width="4" height="98" fill="#1a2b26"/>
+                  <g stroke="#7fa6ae" stroke-width="1" opacity=".22" class="ns-rain">
+                    <line x1="150" y1="60" x2="146" y2="80"/><line x1="176" y1="70" x2="172" y2="90"/>
+                    <line x1="205" y1="58" x2="201" y2="78"/><line x1="238" y1="72" x2="234" y2="92"/>
+                    <line x1="160" y1="110" x2="156" y2="130"/><line x1="196" y1="118" x2="192" y2="138"/>
+                    <line x1="250" y1="106" x2="246" y2="126"/>
+                  </g>
+                  <g class="ns-figure">
+                    <ellipse cx="200" cy="178" rx="26" ry="5" fill="#000" opacity=".6"/>
+                    <circle cx="200" cy="112" r="15" fill="#0a1410" stroke="#6fa184" stroke-width="1.2"/>
+                    <path d="M184 130 Q200 122 216 130 L222 176 Q200 182 178 176 Z" fill="#0a1410" stroke="#6fa184" stroke-width="1.2"/>
+                    <rect x="216" y="140" width="12" height="20" rx="2" fill="#14251d" stroke="#8aa88c" stroke-width="1"/>
+                  </g>
+                </g>
+                <rect x="138" y="52" width="124" height="140" fill="url(#nsGlass2)" opacity=".4"/>
+                <path d="M142 54 L182 54 L144 150 Z" fill="#cfe6cd" opacity=".05"/>
+                <line x1="200" y1="52" x2="200" y2="192" stroke="#345a47" stroke-width="3"/>
+                <rect x="210" y="112" width="6" height="40" rx="3" fill="#9fbcae" opacity=".4"/>
+                <rect x="156" y="60" width="88" height="16" rx="2" fill="#0c1a14" stroke="#4c7a61"/>
+                <text x="200" y="72" font-size="8" fill="#a8d9b6" text-anchor="middle" letter-spacing="2" font-family="monospace">24H 营业中</text>
+                <rect x="40" y="180" width="320" height="40" fill="#0e1c16" stroke="#2b4a3c" stroke-width="2"/>
+                <rect x="150" y="158" width="100" height="26" rx="2" fill="#0a1510" stroke="#4c7a61"/>
+                <text x="200" y="174" font-size="7" fill="#7fc79a" text-anchor="middle" font-family="monospace" class="ns-register">SHIFT 00:00</text>
+                <g fill="#2c4b3c"><rect x="60" y="190" width="20" height="14" rx="2"/><rect x="88" y="190" width="20" height="14" rx="2"/><rect x="320" y="190" width="20" height="14" rx="2"/></g>
+                <rect x="14" y="60" width="22" height="120" fill="#0d1a14" stroke="#2b4a3c"/>
+                <line x1="14" y1="90" x2="36" y2="90" stroke="#2b4a3c"/><line x1="14" y1="120" x2="36" y2="120" stroke="#2b4a3c"/>
+                <rect x="364" y="60" width="22" height="120" fill="#0d1a14" stroke="#2b4a3c"/>
+                <line x1="364" y1="90" x2="386" y2="90" stroke="#2b4a3c"/><line x1="364" y1="120" x2="386" y2="120" stroke="#2b4a3c"/>
+              </svg>
+              <div class="ns-screen-noise" aria-hidden="true"></div>
+              <div class="ns-screen-flicker" aria-hidden="true"></div>
+            </div>
+            <div class="ns-monitor-foot">
+              <span>通过监控确认门外来访者，再决定是否回应。</span>
+              <span class="ns-monitor-time" id="nsClockMini">00:00:00</span>
+            </div>
+          </div>
+          <div class="ns-visual-caption">SIGNAL · STABLE <span class="ns-dot">●</span> 01 / 04</div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          var el = document.getElementById('nsClockMini');
+          var start = Date.now();
+          function pad(n) { return String(n).padStart(2, '0'); }
+          function tick() {
+            var s = Math.floor((Date.now() - start) / 1000) % (6 * 3600);
+            el.textContent = pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60);
+          }
+          tick(); setInterval(tick, 1000);
+        })();
+      </script>
+    </section>
+
+    <!-- ===== 第 6 屏：Hector评（全屏入口 · 文章统一在线上云端版） ===== -->
     <section class="screen hr-screen" id="hector-review">
       <div class="screen-inner hr-portal">
         <div class="hr-portal-tag">04 / Hector评</div>

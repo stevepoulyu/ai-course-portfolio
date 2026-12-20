@@ -1,0 +1,137 @@
+/* ============================================================
+   深夜值班：请勿回应 —— 主页内独立封面板块
+   暗黑监控风格，作用域限定在 #night-shift，不影响主页浅色主题
+   ============================================================ */
+#night-shift {
+  --ns-ink: #cdd8d2;
+  --ns-dim: #7d8c86;
+  --ns-green: #7fe3b0;
+  --ns-green-dim: #3f7a5c;
+  --ns-red: #e2564a;
+  --ns-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  background: #050809;
+  color: var(--ns-ink);
+  font-family: var(--ns-mono);
+  overflow: hidden;
+  background-image:
+    radial-gradient(ellipse at 22% 18%, rgba(37, 74, 55, .22), transparent 55%),
+    radial-gradient(ellipse at 82% 82%, rgba(60, 22, 18, .16), transparent 55%);
+  isolation: isolate;
+}
+#night-shift .ns-grain {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .055; mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/></svg>");
+}
+#night-shift .ns-scanlines {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .35;
+  background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0, 0, 0, .35) 3px 5px);
+}
+
+#night-shift .ns-inner {
+  position: relative; z-index: 2;
+  width: 100%; max-width: 1240px; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 56px; align-items: center;
+}
+
+/* 左侧文案 */
+#night-shift .ns-copy { min-width: 0; }
+#night-shift .ns-kicker {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 11px; letter-spacing: 4px; color: var(--ns-green-dim);
+}
+#night-shift .ns-kicker-line { width: 34px; height: 1px; background: var(--ns-green-dim); }
+#night-shift .ns-title {
+  margin: 20px 0 8px; line-height: 1.05; font-weight: 700;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px;
+}
+#night-shift .ns-title-cn {
+  font-family: "ZCOOL KuaiLe", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: clamp(46px, 6vw, 82px); letter-spacing: 4px;
+  color: #e6f3ea; text-shadow: 0 0 32px rgba(127, 227, 176, .2);
+}
+#night-shift .ns-title-red { color: var(--ns-red); text-shadow: 0 0 32px rgba(226, 86, 74, .25); }
+#night-shift .ns-title-sep { font-size: clamp(38px, 5vw, 68px); color: #3a4d46; animation: ns-sec-blink 3s infinite; }
+#night-shift .ns-en { font-size: 13px; letter-spacing: 6px; color: var(--ns-green); }
+#night-shift .ns-en span { color: var(--ns-dim); margin: 0 6px; }
+#night-shift .ns-lead { margin: 28px 0 10px; font-size: 17px; color: #d8e5dc; }
+#night-shift .ns-desc { margin: 0; font-size: 12.5px; line-height: 2; color: var(--ns-dim); }
+#night-shift .ns-desc b { color: var(--ns-red); font-weight: 600; }
+#night-shift .ns-tags { display: flex; flex-wrap: wrap; gap: 9px; margin: 24px 0 30px; }
+#night-shift .ns-tags span {
+  font-size: 11px; color: var(--ns-green-dim);
+  border: 1px solid rgba(63, 122, 92, .45); border-radius: 100px; padding: 5px 12px;
+  background: rgba(63, 122, 92, .07);
+}
+#night-shift .ns-cta {
+  display: inline-flex; align-items: center; gap: 14px;
+  padding: 15px 26px 15px 22px; border-radius: 4px;
+  background: var(--ns-green); color: #061810; text-decoration: none;
+  font-family: "ZCOOL KuaiLe", "PingFang SC", sans-serif; font-size: 17px; letter-spacing: 1px;
+  box-shadow: 0 0 0 1px rgba(127, 227, 176, .5), 0 14px 40px rgba(127, 227, 176, .18);
+  transition: transform .2s, box-shadow .2s, background .2s;
+}
+#night-shift .ns-cta:hover {
+  transform: translateY(-4px); background: #a4f0c9;
+  box-shadow: 0 0 0 1px #a4f0c9, 0 18px 50px rgba(127, 227, 176, .32);
+}
+#night-shift .ns-cta-ico { font-size: 12px; }
+#night-shift .ns-cta-arrow { font-size: 19px; transition: transform .2s; }
+#night-shift .ns-cta:hover .ns-cta-arrow { transform: translateX(5px); }
+#night-shift .ns-cta-hint { margin: 14px 0 0; font-size: 10px; color: var(--ns-dim); letter-spacing: .5px; }
+
+/* 右侧监控预览 */
+#night-shift .ns-visual { min-width: 0; }
+#night-shift .ns-monitor {
+  border: 1px solid rgba(63, 122, 92, .5); border-radius: 5px; overflow: hidden;
+  background: #030605;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .6), inset 0 0 50px rgba(0, 0, 0, .9);
+}
+#night-shift .ns-monitor-top, #night-shift .ns-monitor-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 13px; font-size: 10px; letter-spacing: 1px;
+  background: rgba(10, 18, 14, .9); color: var(--ns-green-dim);
+}
+#night-shift .ns-monitor-label { color: var(--ns-green); }
+#night-shift .ns-monitor-rec { display: flex; align-items: center; gap: 6px; color: var(--ns-red); }
+#night-shift .ns-monitor-rec i { width: 7px; height: 7px; border-radius: 50%; background: var(--ns-red); animation: ns-sec-blink 1.6s infinite; }
+#night-shift .ns-monitor-screen { position: relative; aspect-ratio: 400 / 250; background: #050a08; overflow: hidden; }
+#night-shift .ns-monitor-screen svg { display: block; width: 100%; height: 100%; }
+#night-shift .ns-screen-noise {
+  position: absolute; inset: -6%; pointer-events: none; opacity: .1;
+  background: repeating-radial-gradient(circle at 40% 30%, rgba(170, 220, 190, .3) 0 1px, transparent 1px 3px);
+  animation: ns-sec-noise .2s steps(2) infinite;
+}
+#night-shift .ns-screen-flicker { position: absolute; inset: 0; pointer-events: none; background: #dfeecf; opacity: 0; animation: ns-sec-flick 4s infinite; }
+#night-shift .ns-monitor-foot { justify-content: space-between; color: var(--ns-dim); letter-spacing: .3px; font-size: 9.5px; }
+#night-shift .ns-monitor-time { color: var(--ns-green-dim); font-variant-numeric: tabular-nums; }
+#night-shift .ns-visual-caption { margin-top: 14px; text-align: right; font-size: 10px; letter-spacing: 2px; color: var(--ns-green-dim); }
+#night-shift .ns-dot { color: var(--ns-green); animation: ns-sec-blink 2s infinite; margin: 0 6px; }
+
+/* 场景内小动画 */
+#night-shift .ns-lamp { animation: ns-sec-lamp 6s infinite; }
+#night-shift .ns-rain { animation: ns-sec-rain 1s linear infinite; }
+#night-shift .ns-figure { transform-origin: 200px 178px; animation: ns-sec-breathe 3.6s ease-in-out infinite; }
+#night-shift .ns-register { animation: ns-sec-blink 2.4s steps(1) infinite; }
+
+@keyframes ns-sec-blink { 0%, 92%, 100% { opacity: 1; } 94%, 98% { opacity: .25; } }
+@keyframes ns-sec-noise { 0% { transform: translate(0, 0); } 50% { transform: translate(-2px, 1px); } 100% { transform: translate(1px, -1px); } }
+@keyframes ns-sec-flick { 0%, 96%, 100% { opacity: 0; } 97% { opacity: .14; } 98% { opacity: .03; } 99% { opacity: .1; } }
+@keyframes ns-sec-lamp { 0%, 100% { opacity: .6; } 42% { opacity: .6; } 43% { opacity: .2; } 44% { opacity: .6; } }
+@keyframes ns-sec-rain { from { transform: translateY(0); } to { transform: translateY(20px); } }
+@keyframes ns-sec-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02, 1.01); } }
+
+/* 响应式 */
+@media (max-width: 900px) {
+  #night-shift .ns-inner { grid-template-columns: 1fr; gap: 36px; }
+  #night-shift .ns-visual { max-width: 560px; width: 100%; }
+}
+@media (max-width: 520px) {
+  #night-shift .ns-title-cn { font-size: clamp(38px, 12vw, 56px); letter-spacing: 2px; }
+  #night-shift .ns-en { font-size: 10px; letter-spacing: 4px; }
+  #night-shift .ns-lead { font-size: 15px; }
+  #night-shift .ns-cta { font-size: 15px; padding: 13px 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #night-shift *, #night-shift *::before, #night-shift *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
