@@ -1,0 +1,70 @@
+/* ============================================================
+   深夜值班：请勿回应 —— 主页独立入口
+   暗黑监控彩蛋感，与浅色磨砂主页形成对比，但不进“我的游戏”板块
+   ============================================================ */
+
+/* 导航里的直达链接 */
+.nav-night-link { white-space: nowrap; }
+
+/* 欢迎页入口卡片 */
+.ns-entry {
+  position: relative; z-index: 3;
+  display: flex; align-items: center; gap: 16px;
+  width: min(440px, 88vw); margin: 22px auto 0;
+  padding: 14px 18px;
+  text-align: left;
+  border-radius: 14px;
+  background: linear-gradient(120deg, #0a1712, #0d1f18);
+  border: 1px solid rgba(127, 227, 176, .32);
+  box-shadow: 0 12px 34px rgba(6, 24, 16, .22), inset 0 1px 0 rgba(160, 220, 180, .08);
+  color: #cfe8d6;
+  opacity: 0; animation: fadeUp .9s 2.9s forwards;
+  transition: transform .25s, box-shadow .25s, border-color .25s;
+}
+.ns-entry::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0, 0, 0, .18) 3px 5px);
+  pointer-events: none; opacity: .5;
+}
+.ns-entry:hover {
+  transform: translateY(-4px);
+  border-color: #7fe3b0;
+  box-shadow: 0 18px 44px rgba(6, 24, 16, .3), 0 0 22px rgba(127, 227, 176, .18);
+}
+.ns-entry-rec {
+  position: relative; z-index: 1; flex: none;
+  display: flex; align-items: center; gap: 6px;
+  font-family: 'Nunito', sans-serif; font-size: 9px; letter-spacing: 1.5px;
+  color: #e2564a; writing-mode: vertical-rl;
+  padding: 6px 5px; border: 1px solid rgba(226, 86, 74, .35); border-radius: 6px;
+}
+.ns-entry-rec i {
+  width: 6px; height: 6px; border-radius: 50%; background: #e2564a;
+  animation: ns-entry-blink 1.6s infinite; order: 2;
+}
+.ns-entry-main { position: relative; z-index: 1; display: grid; gap: 4px; flex: 1; min-width: 0; }
+.ns-entry-title {
+  font-family: 'ZCOOL KuaiLe', 'Nunito', sans-serif;
+  font-size: 17px; color: #dff3e4; letter-spacing: .5px;
+}
+.ns-entry-desc { font-family: 'Nunito', sans-serif; font-size: 11px; color: #7fae90; line-height: 1.5; }
+.ns-entry-go {
+  position: relative; z-index: 1; flex: none;
+  font-family: 'ZCOOL KuaiLe', 'Nunito', sans-serif; font-size: 13px;
+  color: #7fe3b0; padding: 7px 12px; border-radius: 100px;
+  border: 1px solid rgba(127, 227, 176, .4);
+  transition: background .2s, color .2s;
+}
+.ns-entry:hover .ns-entry-go { background: #7fe3b0; color: #082018; }
+
+@keyframes ns-entry-blink { 0%, 92%, 100% { opacity: 1; } 94%, 98% { opacity: .25; } }
+
+@media (max-width: 520px) {
+  .ns-entry { gap: 12px; padding: 12px 14px; }
+  .ns-entry-title { font-size: 15px; }
+  .ns-entry-desc { font-size: 10px; }
+  .ns-entry-go { font-size: 11px; padding: 6px 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ns-entry-rec i { animation: none; }
+}
