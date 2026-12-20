@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="深夜值班：请勿回应——对话驱动的规则怪谈。观察、对话、选择、辨别异常，活到早上六点。" />
+  <title>深夜值班：请勿回应 | HECTOR</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305070a'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%237fe3b0'%3E%E2%96%A1%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="night-shift.css" />
+</head>
+<body>
+  <div class="ns-grain" aria-hidden="true"></div>
+
+  <header class="ns-topbar">
+    <a class="ns-back" href="index.html">← 返回主页</a>
+    <div class="ns-brand"><span class="ns-brand-mark">■</span> 深夜值班 <span class="ns-brand-sep">/</span> 请勿回应</div>
+    <div class="ns-clock" id="nsClock" aria-label="当前时间">00:00</div>
+    <button class="ns-restart" id="nsRestart" type="button">↺ 重开一夜</button>
+  </header>
+
+  <main class="ns-layout">
+    <!-- 左侧：监控画面 + 对话 -->
+    <section class="ns-stage">
+      <div class="ns-monitor" id="nsMonitor">
+        <div class="ns-cam-top">
+          <span class="ns-cam-label" id="nsCamLabel">CAM 01 · 正门</span>
+          <span class="ns-rec"><i></i> REC</span>
+        </div>
+
+        <div class="ns-cam-scene" id="nsCamScene" aria-hidden="true">
+          <svg viewBox="0 0 400 210" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="nsRoom" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#0c1512" /><stop offset="1" stop-color="#050a08" />
+              </linearGradient>
+              <linearGradient id="nsGlass" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#10221c" /><stop offset="1" stop-color="#081310" />
+              </linearGradient>
+              <radialGradient id="nsLamp" cx="50%" cy="0%" r="90%">
+                <stop offset="0" stop-color="#cfe8c0" stop-opacity=".20" /><stop offset="1" stop-color="#cfe8c0" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="400" height="210" fill="url(#nsRoom)" />
+            <!-- 店内灯光 -->
+            <ellipse cx="200" cy="30" rx="190" ry="120" fill="url(#nsLamp)" />
+            <rect x="176" y="8" width="48" height="7" rx="2" fill="#dfeecf" opacity=".55" />
+            <!-- 玻璃门与门外 -->
+            <rect x="140" y="52" width="120" height="120" fill="url(#nsGlass)" stroke="#2b4a3c" stroke-width="2" />
+            <line x1="200" y1="52" x2="200" y2="172" stroke="#2b4a3c" stroke-width="1.5" />
+            <!-- 门外访客剪影（JS 控制显隐） -->
+            <g id="nsFigure" opacity="0">
+              <ellipse cx="200" cy="150" rx="20" ry="4" fill="#000" opacity=".5" />
+              <circle cx="200" cy="96" r="15" fill="#0a1410" stroke="#3d6350" stroke-width="1" />
+              <path d="M182 112 Q200 104 218 112 L224 168 Q200 176 176 168 Z" fill="#0a1410" stroke="#3d6350" stroke-width="1" />
+            </g>
+            <!-- 收银台 -->
+            <rect x="60" y="150" width="280" height="40" fill="#0e1c16" stroke="#2b4a3c" stroke-width="2" />
+            <rect x="74" y="158" width="70" height="24" fill="#12261e" stroke="#284436" />
+            <rect x="256" y="158" width="70" height="24" fill="#12261e" stroke="#284436" />
+            <!-- 货架 -->
+            <rect x="8" y="60" width="30" height="90" fill="#0d1a14" stroke="#2b4a3c" />
+            <line x1="8" y1="90" x2="38" y2="90" stroke="#2b4a3c" /><line x1="8" y1="120" x2="38" y2="120" stroke="#2b4a3c" />
+            <rect x="362" y="60" width="30" height="90" fill="#0d1a14" stroke="#2b4a3c" />
+            <line x1="362" y1="90" x2="392" y2="90" stroke="#2b4a3c" /><line x1="362" y1="120" x2="392" y2="120" stroke="#2b4a3c" />
+          </svg>
+          <div class="ns-scanlines" aria-hidden="true"></div>
+          <div class="ns-flicker" id="nsFlicker" aria-hidden="true"></div>
+          <div class="ns-cam-noise" id="nsCamNoise" aria-hidden="true"></div>
+        </div>
+
+        <div class="ns-cam-foot">
+          <span id="nsCamHint">通过监控确认门外来访者，再决定是否回应。</span>
+        </div>
+      </div>
+
+      <div class="ns-dialogue" id="nsDialogue" aria-live="polite">
+        <div class="ns-speaker-row">
+          <span class="ns-speaker" id="nsSpeaker">系统</span>
+          <span class="ns-tag" id="nsTag">值班提示</span>
+        </div>
+        <p class="ns-text" id="nsText">凌晨 00:00。店门落锁，日光灯轻微闪烁。今晚从 00:00 到 06:00，守住这里。</p>
+        <div class="ns-options" id="nsOptions"></div>
+      </div>
+    </section>
+
+    <!-- 右侧：状态与调查 -->
+    <aside class="ns-side">
+      <section class="ns-panel">
+        <h3 class="ns-panel-title">值班状态 <span class="ns-panel-en">STATUS</span></h3>
+        <div class="ns-meters" id="nsMeters"></div>
+        <div class="ns-items" id="nsItems"></div>
+      </section>
+
+      <section class="ns-panel">
+        <h3 class="ns-panel-title">调查 <span class="ns-panel-en">INSPECT</span></h3>
+        <div class="ns-inspect" id="nsInspect"></div>
+      </section>
+
+      <section class="ns-panel">
+        <h3 class="ns-panel-title">记录板 <span class="ns-panel-en">NOTES</span></h3>
+        <ul class="ns-notes" id="nsNotes"><li class="ns-empty">还没有记录。观察来访者的矛盾之处。</li></ul>
+      </section>
+
+      <section class="ns-panel ns-log-panel">
+        <h3 class="ns-panel-title">值班日志 <span class="ns-panel-en">LOG</span></h3>
+        <ul class="ns-log" id="nsLog"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <p class="ns-footnote">本作是原创的规则怪谈互动演示。人物、台词、规则与数值均为虚构，与任何真实店铺或事件无关。</p>
+
+  <!-- 通用弹窗 -->
+  <div class="ns-modal" id="nsModal" hidden>
+    <div class="ns-modal-card" id="nsModalCard" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script src="night-shift.js"></script>
+</body>
+</html>
